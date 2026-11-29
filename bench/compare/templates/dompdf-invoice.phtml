@@ -1,0 +1,207 @@
+<?php
+/**
+ * The invoice laid out for Dompdf: CSS 2.1 tables instead of flexbox, and
+ * TrueType fonts instead of woff2.
+ *
+ * @var array  $invoice  invoice data, see PdfBench\InvoiceRenderer
+ * @var string $fontDir  folder holding the Liberation Sans TTF files
+ * @var string $logo     path to the PNG logo
+ */
+$e = htmlspecialchars(...);
+$columnWidths = [40, 16, 10, 15, 19]; // percent
+$balance = array_pop($invoice['settlement']);
+// Payment fields share the 172 mm wide box (5 mm gaps); the first one gets 1.4 shares.
+$fields = $invoice['payment']['fields'];
+$share = (172 - 5 * (count($fields) - 1)) / (count($fields) + 0.4);
+?>
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<title><?= $e($invoice['title'] . ' ' . $invoice['number']) ?></title>
+<style>
+@page { size: A4; margin: 14mm 15mm 12mm; }
+@font-face { font-family: 'Liberation Sans'; font-weight: normal; src: url('file://<?= $fontDir ?>/LiberationSans-Regular.ttf'); }
+@font-face { font-family: 'Liberation Sans'; font-weight: bold; src: url('file://<?= $fontDir ?>/LiberationSans-Bold.ttf'); }
+body { margin: 0; color: #171c2a; font-family: 'Liberation Sans'; font-size: 10pt; line-height: 1.4; }
+table { width: 100%; border-collapse: collapse; }
+td, th { padding: 0; vertical-align: top; }
+p, h1, h2 { margin: 0; }
+.muted { color: #596273; }
+.right { text-align: right; }
+
+.masthead td { padding-bottom: 4mm; border-bottom: 1px solid #dce1e9; vertical-align: middle; }
+.masthead img { width: 38mm; }
+.issuer { font-size: 9pt; color: #596273; text-align: right; }
+.issuer div { display: inline-block; vertical-align: top; text-align: left; }
+.issuer strong { color: #171c2a; }
+.issuer .contact { margin-left: 6mm; text-align: right; }
+
+.hero { margin: 4mm 0; }
+.hero td { vertical-align: middle; }
+h1 { font-size: 31pt; font-weight: normal; line-height: 1.05; letter-spacing: -.04em; margin-left: -.1em; }
+.number { font-size: 10.5pt; margin-top: 1.5mm; }
+.status { margin-left: 2mm; padding: .5mm 2mm; background: #f3f6ff; color: #0049ff; font-size: 8pt; }
+.eyebrow { font-size: 7.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: .08em; color: #596273; margin-bottom: 2mm; }
+.due .eyebrow { color: #0049ff; }
+.amount { font-size: 28pt; font-weight: bold; line-height: 1.13; letter-spacing: -.04em; white-space: nowrap; }
+.amount small { font-size: 11pt; font-weight: normal; letter-spacing: 0; margin-left: 1mm; color: #596273; }
+
+.billing { margin-bottom: 5mm; }
+.billing .client, .billing .details { padding-bottom: 4mm; border-bottom: 1px solid #dce1e9; }
+.billing .client { padding-right: 8mm; }
+.billing .details { width: 58mm; }
+.address { font-size: 8.5pt; line-height: 1.45; color: #596273; }
+.address strong { font-size: 9pt; color: #171c2a; }
+.identity { font-size: 7.5pt; margin-top: 1.5mm; color: #596273; }
+.dates td { font-size: 8pt; padding-bottom: 1.5mm; }
+
+.lines-heading { margin-bottom: 2mm; page-break-after: avoid; }
+h2 { font-size: 12pt; line-height: 1.25; }
+.lines-heading td.note { font-size: 8pt; color: #596273; text-align: right; vertical-align: bottom; }
+.items { table-layout: fixed; }
+.items th { background: #f3f6ff; font-size: 7.5pt; text-align: right; padding: 2.5mm 2mm; border-top: 1px solid #0049ff; border-bottom: 1px solid #dce1e9; }
+.items td { font-size: 9pt; text-align: right; padding: 3mm 2mm; border-bottom: 1px solid #dce1e9; white-space: nowrap; }
+.items th:first-child, .items td:first-child { text-align: left; white-space: normal; }
+.items .period { color: #596273; font-size: 7.5pt; line-height: 1.35; margin-top: .8mm; }
+.items .vat-rate { color: #596273; }
+.items tfoot th, .items tfoot td { background: #f3f6ff; font-size: 9pt; font-weight: bold; padding: 2.5mm 2mm; }
+.items tfoot th { vertical-align: middle; }
+.items tfoot small { display: block; margin-top: 1mm; font-size: 6.7pt; font-weight: normal; color: #596273; }
+
+.settlement { text-align: right; padding: 3mm 2mm; border-bottom: 1px solid #dce1e9; font-size: 8.5pt; }
+.settlement span { margin-left: 6mm; color: #596273; }
+.settlement b { margin-left: 3mm; white-space: nowrap; }
+.settlement .balance, .settlement .balance b { color: #0049ff; }
+.settlement .balance b { font-size: 11pt; }
+
+.payment { margin-top: 4mm; page-break-inside: avoid; }
+.section-heading { margin-bottom: 3mm; }
+.section-heading td { border-top: 1px solid #0049ff; padding-top: 3mm; }
+.section-heading td.method { font-size: 8pt; color: #596273; text-align: right; vertical-align: bottom; }
+.transfer-key { background: #f3f6ff; padding: 3mm 4mm; }
+.transfer-key td + td { padding-left: 5mm; }
+.transfer-key .label { font-size: 7.5pt; color: #596273; margin-bottom: 1mm; }
+.transfer-key .value { font-size: 11pt; font-weight: bold; }
+.payment-note { font-size: 8pt; color: #596273; margin-top: 3mm; }
+
+.footer { margin-top: 4mm; }
+.footer td { border-top: 1px solid #dce1e9; padding-top: 3mm; font-size: 6.8pt; color: #596273; text-align: right; }
+.footer td:first-child { color: #171c2a; text-align: left; }
+</style>
+</head>
+<body>
+<table class="masthead">
+  <tr>
+    <td><img src="<?= $e($logo) ?>" alt="<?= $e($invoice['issuer']['name']) ?>"></td>
+    <td class="issuer">
+      <div>
+        <strong><?= $e($invoice['issuer']['name']) ?></strong><br>
+        <?= implode('<br>', array_map($e, $invoice['issuer']['address'])) ?>
+      </div><div class="contact">
+        <?= $e($invoice['issuer']['registration']) ?><br>
+        <?= $e($invoice['issuer']['website']) ?><br>
+        <?= $e($invoice['issuer']['email']) ?>
+      </div>
+    </td>
+  </tr>
+</table>
+
+<table class="hero">
+  <tr>
+    <td>
+      <h1><?= $e($invoice['title']) ?></h1>
+      <p class="number"><?= $e($invoice['number']) ?> <span class="status"><?= $e($invoice['status']) ?></span></p>
+    </td>
+    <td class="due right">
+      <p class="eyebrow"><?= $e($invoice['total_label']) ?></p>
+      <p class="amount"><?= $e($invoice['total']) ?> <small><?= $e($invoice['currency']) ?></small></p>
+    </td>
+  </tr>
+</table>
+
+<table class="billing">
+  <tr>
+    <td class="client">
+      <p class="eyebrow"><?= $e($invoice['client']['heading']) ?></p>
+      <p class="address"><strong><?= $e($invoice['client']['name']) ?></strong><br><?= implode('<br>', array_map($e, $invoice['client']['address'])) ?></p>
+      <p class="identity"><?= $e($invoice['client']['identity']) ?></p>
+    </td>
+    <td class="details">
+      <p class="eyebrow"><?= $e($invoice['details']['heading']) ?></p>
+      <table class="dates">
+        <?php foreach ($invoice['details']['rows'] as [$label, $value]) : ?>
+          <tr><td class="muted"><?= $e($label) ?></td><td class="right"><?= $e($value) ?></td></tr>
+        <?php endforeach ?>
+      </table>
+    </td>
+  </tr>
+</table>
+
+<table class="lines-heading">
+  <tr><td><h2><?= $e($invoice['items_heading']) ?></h2></td><td class="note"><?= $e($invoice['items_note']) ?></td></tr>
+</table>
+<table class="items">
+  <thead>
+    <tr>
+      <?php foreach ($invoice['columns'] as $i => $column) : ?>
+        <th style="width: <?= $columnWidths[$i] ?>%"><?= $e($column) ?></th>
+      <?php endforeach ?>
+    </tr>
+  </thead>
+  <tbody>
+    <?php foreach ($invoice['items'] as $item) : ?>
+      <tr>
+        <td><?= $e($item['description']) ?><div class="period"><?= $e($item['period']) ?></div></td>
+        <td><?= $e($item['net']) ?></td>
+        <td class="vat-rate"><?= $e($item['vat_rate']) ?></td>
+        <td><?= $e($item['vat']) ?></td>
+        <td><?= $e($item['gross']) ?></td>
+      </tr>
+    <?php endforeach ?>
+  </tbody>
+  <tfoot>
+    <tr>
+      <th><?= $e($invoice['totals']['label']) ?></th>
+      <td><?= $e($invoice['totals']['net']) ?><small><?= $e($invoice['totals']['net_label']) ?></small></td>
+      <td></td>
+      <td><?= $e($invoice['totals']['vat']) ?><small><?= $e($invoice['totals']['vat_label']) ?></small></td>
+      <td><?= $e($invoice['totals']['gross']) ?><small><?= $e($invoice['totals']['gross_label']) ?></small></td>
+    </tr>
+  </tfoot>
+</table>
+
+<?php if ($balance !== null) : ?>
+  <p class="settlement">
+    <?php foreach ($invoice['settlement'] as [$label, $value]) : ?>
+      <span><?= $e($label) ?><b><?= $e($value) ?></b></span>
+    <?php endforeach ?>
+    <span class="balance"><?= $e($balance[0]) ?><b><?= $e($balance[1]) ?></b></span>
+  </p>
+<?php endif ?>
+
+<div class="payment">
+  <table class="section-heading">
+    <tr><td><h2><?= $e($invoice['payment']['heading']) ?></h2></td><td class="method"><?= $e($invoice['payment']['method']) ?></td></tr>
+  </table>
+  <div class="transfer-key">
+    <table>
+      <tr>
+        <?php foreach ($fields as $i => [$label, $value]) : ?>
+          <td style="width: <?= round(($i === 0 ? 1.4 : 1) * $share, 1) ?>mm"><p class="label"><?= $e($label) ?></p><p class="value"><?= $e($value) ?></p></td>
+        <?php endforeach ?>
+      </tr>
+    </table>
+  </div>
+  <p class="payment-note"><?= $e($invoice['payment']['note']) ?></p>
+</div>
+
+<table class="footer">
+  <tr>
+    <?php foreach ($invoice['footer'] as $line) : ?>
+      <td><?= $e($line) ?></td>
+    <?php endforeach ?>
+  </tr>
+</table>
+</body>
+</html>

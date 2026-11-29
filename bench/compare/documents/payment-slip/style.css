@@ -1,0 +1,539 @@
+/* Northwind Studio: payment notice with a SEPA transfer slip, A4.
+   One 4-column grid runs down the page: 4 x 41 mm columns with 6 mm gutters
+   (182 mm text width). The notice fills the top 182 mm, the slip the rest. */
+
+@page {
+  size: A4;
+  margin: 12mm 14mm 8mm 14mm;
+}
+
+:root {
+  --col: 41mm;
+  --gutter: 6mm;
+  --ink: #141414;
+  --muted: #6a6a6a;
+  --hair: #c4c4c4;
+  --accent: #d63a1c;
+  --tint: #fcece6;
+  --box: #e6a48f;
+  --box-label: #b3301a;
+  --sans: 'IBM Plex Sans', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 400 8.5pt/1.45 var(--sans);
+}
+
+p,
+h1,
+ol,
+address {
+  margin: 0;
+  padding: 0;
+  font-style: normal;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th {
+  font-weight: 400;
+  text-align: left;
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* ---------- Notice ---------- */
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  height: 182mm;
+}
+
+.letterhead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gutter);
+  padding-bottom: 4mm;
+  border-bottom: 0.35mm solid var(--ink);
+  font-size: 7.5pt;
+  line-height: 1.4;
+}
+
+.brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 3mm;
+  width: calc(2 * var(--col) + var(--gutter));
+}
+
+.mark {
+  display: block;
+  width: 10mm;
+  height: 10mm;
+  flex: none;
+}
+
+.wordmark {
+  margin-top: -0.6mm;
+  font-size: 15pt;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.tagline {
+  color: var(--muted);
+}
+
+.letterhead .col {
+  width: var(--col);
+}
+
+.addressing {
+  display: flex;
+  gap: var(--gutter);
+  margin-top: 8mm;
+}
+
+.window {
+  width: calc(2 * var(--col) + var(--gutter));
+}
+
+.return {
+  display: inline-block;
+  margin-bottom: 2.5mm;
+  padding-bottom: 0.5mm;
+  border-bottom: 0.2mm solid var(--ink);
+  font-size: 6.5pt;
+  color: var(--muted);
+}
+
+.recipient {
+  font-size: 10pt;
+  line-height: 1.4;
+}
+
+.meta {
+  width: calc(2 * var(--col) + var(--gutter));
+  font-size: 8pt;
+}
+
+.meta th,
+.meta td {
+  padding: 0.9mm 0;
+  border-bottom: 0.2mm solid var(--hair);
+  vertical-align: baseline;
+}
+
+.meta tr:first-child th,
+.meta tr:first-child td {
+  border-top: 0.2mm solid var(--hair);
+}
+
+.meta th {
+  width: calc(var(--col) + var(--gutter));
+  color: var(--muted);
+}
+
+h1 {
+  margin-top: 8mm;
+  font-size: 20pt;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.kicker {
+  display: block;
+  margin-bottom: 1.5mm;
+  font-family: var(--mono);
+  font-size: 8pt;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.body {
+  display: flex;
+  gap: var(--gutter);
+  margin-top: 5mm;
+}
+
+.letter {
+  width: calc(2 * var(--col) + var(--gutter));
+  font-size: 8.75pt;
+  line-height: 1.5;
+}
+
+.letter p + p {
+  margin-top: 2mm;
+}
+
+.summary {
+  width: calc(2 * var(--col) + var(--gutter));
+}
+
+.breakdown {
+  width: 100%;
+}
+
+.breakdown th,
+.breakdown td {
+  padding: 1.1mm 0;
+  border-bottom: 0.2mm solid var(--hair);
+}
+
+.breakdown tr:first-child th,
+.breakdown tr:first-child td {
+  border-top: 0.2mm solid var(--hair);
+}
+
+.breakdown td {
+  font-family: var(--mono);
+  text-align: right;
+}
+
+.breakdown .total th,
+.breakdown .total td {
+  font-weight: 600;
+  border-bottom: 0.35mm solid var(--ink);
+}
+
+.due {
+  margin-top: 4mm;
+  padding: 3mm 3.5mm 3.2mm;
+  background: var(--accent);
+  color: #fff;
+}
+
+.due-label {
+  font-size: 7pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.due-amount {
+  margin-top: 0.5mm;
+  font-family: var(--mono);
+  font-size: 22pt;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.due-amount span {
+  font-size: 12pt;
+  letter-spacing: 0;
+}
+
+.due-date {
+  margin-top: 1mm;
+  font-size: 7.5pt;
+}
+
+/* Four steps, one per grid column, numbered with a CSS counter. */
+.steps {
+  display: flex;
+  gap: var(--gutter);
+  margin-top: 6mm;
+  list-style: none;
+  counter-reset: step;
+  font-size: 7.5pt;
+  line-height: 1.45;
+}
+
+.steps li {
+  width: var(--col);
+  padding-top: 2mm;
+  border-top: 0.35mm solid var(--ink);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step, decimal-leading-zero);
+  display: block;
+  margin-bottom: 1mm;
+  font-family: var(--mono);
+  font-size: 7pt;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.steps .mono {
+  font-size: 0.9em;
+}
+
+.steps .note {
+  color: var(--muted);
+  border-top-color: var(--hair);
+  counter-increment: none;
+}
+
+.steps .note::before {
+  content: "?";
+  color: var(--muted);
+}
+
+.steps .note strong {
+  color: var(--ink);
+}
+
+.legal {
+  display: flex;
+  gap: var(--gutter);
+  margin-top: auto;
+  padding-top: 2mm;
+  border-top: 0.2mm solid var(--hair);
+  font-size: 6.5pt;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.legal div {
+  width: var(--col);
+}
+
+/* ---------- Cut line ---------- */
+
+.cut {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  height: 8mm;
+  font-size: 6.5pt;
+  color: var(--muted);
+}
+
+.scissors {
+  width: 5mm;
+  height: 5mm;
+  flex: none;
+}
+
+.dash {
+  flex: 1;
+  border-top: 0.3mm dashed var(--ink);
+}
+
+.dash.short {
+  flex: none;
+  width: 10mm;
+}
+
+.cut-label {
+  flex: none;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Transfer slip ---------- */
+
+.slip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 2mm;
+  padding-bottom: 1.6mm;
+  border-bottom: 0.35mm solid var(--box-label);
+}
+
+.slip-title {
+  font-size: 10pt;
+  color: var(--box-label);
+}
+
+.slip-title strong {
+  margin-right: 1.5mm;
+  color: var(--ink);
+}
+
+.slip-hint {
+  font-size: 6.5pt;
+  color: var(--muted);
+}
+
+/* The form is a table on the same 4-column grid, with empty gutter columns between the
+   41 mm columns. Rows are 1.2 mm apart; the margins pull the outer spacing back. */
+.form {
+  width: 100%;
+  margin: -0.2mm 0 -1.2mm;
+  border-collapse: separate;
+  border-spacing: 0 1.2mm;
+  table-layout: fixed;
+}
+
+.form .c {
+  width: var(--col);
+}
+
+.form .g {
+  width: var(--gutter);
+}
+
+.field {
+  height: 9.7mm;
+  padding: 0.7mm 1.6mm 0.8mm;
+  vertical-align: top;
+  background: var(--tint);
+  border: 0.25mm solid var(--box);
+}
+
+.label {
+  display: block;
+  font-size: 5.8pt;
+  line-height: 1.2;
+  color: var(--box-label);
+  white-space: nowrap;
+}
+
+.label b {
+  margin-right: 1mm;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.value {
+  display: block;
+  margin-top: 0.4mm;
+  font-family: var(--mono);
+  font-size: 10.5pt;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.value.muted {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.amount .value {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.currency {
+  font-size: 8pt;
+  font-weight: 400;
+  color: var(--box-label);
+}
+
+/* IBAN character boxes, grouped in fours. */
+.chars {
+  display: flex;
+  gap: 1.4mm;
+  margin-top: 0.4mm;
+}
+
+.group {
+  display: flex;
+  background: #fff;
+  border: 0.25mm solid var(--box);
+}
+
+.group span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5mm;
+  height: 4.8mm;
+  font-family: var(--mono);
+  font-size: 10.5pt;
+  font-weight: 600;
+}
+
+.group span + span {
+  border-left: 0.2mm solid var(--box);
+}
+
+.blank {
+  background: var(--tint) linear-gradient(#fff, #fff) no-repeat 1.6mm calc(100% - 0.8mm) / calc(100% - 3.2mm) 4.6mm;
+}
+
+/* QR panel in the fourth column, spanning every row of the form. */
+.qr {
+  padding: 2mm 2.5mm;
+  vertical-align: middle;
+  text-align: center;
+  border: 0.25mm solid var(--box);
+}
+
+.qr-tag {
+  margin-bottom: 1.6mm;
+  font-size: 7pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--box-label);
+}
+
+.qr-frame {
+  width: 34mm;
+  height: 34mm;
+  margin: 0 auto;
+  padding: 1.5mm;
+  background:
+    linear-gradient(var(--ink), var(--ink)) left top / 4mm 0.35mm no-repeat,
+    linear-gradient(var(--ink), var(--ink)) left top / 0.35mm 4mm no-repeat,
+    linear-gradient(var(--ink), var(--ink)) right top / 4mm 0.35mm no-repeat,
+    linear-gradient(var(--ink), var(--ink)) right top / 0.35mm 4mm no-repeat,
+    linear-gradient(var(--ink), var(--ink)) left bottom / 4mm 0.35mm no-repeat,
+    linear-gradient(var(--ink), var(--ink)) left bottom / 0.35mm 4mm no-repeat,
+    linear-gradient(var(--ink), var(--ink)) right bottom / 4mm 0.35mm no-repeat,
+    linear-gradient(var(--ink), var(--ink)) right bottom / 0.35mm 4mm no-repeat;
+}
+
+.qr-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.qr-caption {
+  margin-top: 2.4mm;
+  font-size: 7.5pt;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.qr-note {
+  margin-top: 1.6mm;
+  font-size: 6pt;
+  line-height: 1.35;
+  color: var(--muted);
+}

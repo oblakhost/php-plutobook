@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Fetch exactly one pinned input and print its absolute path.
+# PLUTOBOOK_SOURCES selects another manifest, such as bench/compare/sources.sha256.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 name=${1:?Usage: fetch-source php-VERSION.tar.xz or composer.phar}
-read -r digest url < <(awk -v name="$name" 'split($2, parts, "/") && parts[length(parts)] == name {print $1, $2}' "$root/tools/sources.sha256")
+manifest=${PLUTOBOOK_SOURCES:-$root/tools/sources.sha256}
+read -r digest url < <(awk -v name="$name" 'split($2, parts, "/") && parts[length(parts)] == name {print $1, $2}' "$manifest")
 case $name in
   composer.phar) version=$(basename "$(dirname "$url")"); name="composer-$version.phar" ;;
 esac

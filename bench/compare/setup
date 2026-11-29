@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# Prepare the comparison bench for one private PHP: the PHP modules the other
+# engines need, their Composer packages, fonts for the ports and two containers.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/../.." && pwd -P)
+bench="$root/bench/compare"
+version=${1:?Usage: bench/compare/setup VERSION}
+flavor=nts
+source "$root/scripts/php-env.sh"
+module="$root/build/extension/$version/$flavor/modules/plutobook.so"
+[[ -r $module ]] || { echo "Build the extension first: scripts/build-extension $version" >&2; exit 1; }
+src="$root/build/php/$version/$flavor/src/ext"
+[[ -d $src ]] || { echo "Missing $src: run scripts/build-php $version" >&2; exit 1; }
+local_dir="$root/.local/bench"
+work="$root/build/bench"
+ext_dir="$local_dir/$version/ext"
+jobs=$(nproc)
+mkdir -p "$work/$version" "$ext_dir"
+
+fetch() { PLUTOBOOK_SOURCES="$bench/sources.sha256" "$root/scripts/fetch-source" "$1"; }
+quiet() {  # Run a build step, keeping its output in a log shown only on failure.
+  local log=$1; shift
+  "$@" >"$log" 2>&1 || { tail -n 30 "$log" >&2; echo "Failed, see $log" >&2; exit 1; }
+}
+
+# Oniguruma gives mbstring the regular expressions mPDF requires.
+onig="$local_dir/onig-6.9.10"
+if [[ ! -f $onig/lib/pkgconfig/oniguruma.pc ]]; then
+  echo "Building Oniguruma 6.9.10"
+  rm -rf "$work/onig" && mkdir -p "$work/onig"
+  tar -xzf "$(fetch onig-6.9.10.tar.gz)" -C "$work/onig" --strip-components=1
+  (cd "$work/onig" && quiet "$work/onig.log" sh -c \
+    "./configure --prefix='$onig' --disable-shared --with-pic && make -j$jobs && make install")
+fi
+
+# The bench uses the host's libcurl headers when present, else the renderer's private libcurl.
+curl_pc=
+if ! pkg-config --exists libcurl; then
+  curl_pc="$root/.local/plutobook/0.20.0/lib/pkgconfig"
+  [[ -f $curl_pc/libcurl.pc ]] || { echo "No libcurl development files: run scripts/build-plutobook" >&2; exit 1; }
+fi
+
+build_ext() {  # NAME [configure arguments...]
+  local name=$1; shift
+  [[ -f $ext_dir/$name.so ]] && return
+  echo "Building PHP $version $name module"
+  local dir="$work/$version/$name"
+  rm -rf "$dir" && cp -r "$src/$name" "$dir"
+  (cd "$dir" && quiet "$dir.log" bash -c '"$0" && ./configure --with-php-config="$1" "${@:2}" && make -j"$JOBS"' \
+    "$prefix/bin/phpize" "$prefix/bin/php-config" "$@")
+  install -m 0755 "$dir/modules/$name.so" "$ext_dir/$name.so"
+}
+export JOBS=$jobs
+PKG_CONFIG_PATH="$onig/lib/pkgconfig" build_ext mbstring
+build_ext gd --with-freetype
+if [[ -n $curl_pc ]]; then
+  PKG_CONFIG_PATH="$curl_pc" LDFLAGS="-Wl,-rpath,${curl_pc%/pkgconfig}" build_ext curl
+else
+  build_ext curl
+fi
+build_ext sockets
+
+# Every bench command runs through this wrapper: the private PHP without ini files,
+# plus the modules above and PlutoBook. Warnings go to stderr so stdout stays JSON.
+wrapper="$local_dir/$version/php"
+{
+  echo '#!/usr/bin/env bash'
+  printf 'exec %q -n' "$php"
+  for name in mbstring gd curl sockets; do printf ' -d extension=%q' "$ext_dir/$name.so"; done
+  printf ' -d extension=%q -d memory_limit=1G -d display_errors=stderr "$@"\n' "$module"
+} > "$wrapper"
+chmod 0755 "$wrapper"
+
+fonts="$local_dir/fonts"
+if [[ ! -f $fonts/LiberationSans-Bold.ttf ]]; then
+  mkdir -p "$fonts"
+  tar -xzf "$(fetch liberation-fonts-ttf-2.1.5.tar.gz)" -C "$fonts" --strip-components=1 \
+    liberation-fonts-ttf-2.1.5/LiberationSans-Regular.ttf liberation-fonts-ttf-2.1.5/LiberationSans-Bold.ttf \
+    liberation-fonts-ttf-2.1.5/LICENSE
+fi
+# The documents' web fonts: every woff2 pinned in sources.sha256.
+mkdir -p "$fonts/web"
+while read -r _ url; do
+  file=${url##*/}
+  [[ -f $fonts/web/$file ]] || cp "$(fetch "$file")" "$fonts/web/$file"
+done < <(grep -E '^[0-9a-f]{64} .*\.woff2$' "$bench/sources.sha256")
+
+echo "Installing Composer packages"
+composer=$("$root/scripts/fetch-source" composer.phar)
+(cd "$bench" && "$wrapper" "$composer" install --no-interaction --no-progress --quiet)
+
+engine=${CONTAINER_ENGINE:-$(command -v docker || command -v podman || true)}
+[[ -n $engine ]] || { echo "Install docker or podman for Gotenberg and wkhtmltopdf" >&2; exit 1; }
+gotenberg=docker.io/gotenberg/gotenberg:8.40.0
+"$engine" image inspect "$gotenberg" >/dev/null 2>&1 || "$engine" pull --quiet "$gotenberg" >/dev/null
+# The tag follows the Containerfile, so editing it builds a new image.
+wkhtmltopdf="localhost/pdf-bench-wkhtmltopdf:0.12.6.1-$(sha256sum "$bench/wkhtmltopdf/Containerfile" | cut -c1-12)"
+if ! "$engine" image inspect "$wkhtmltopdf" >/dev/null 2>&1; then
+  echo "Building the wkhtmltopdf image"
+  context="$work/wkhtmltopdf"
+  rm -rf "$context" && mkdir -p "$context"
+  cp "$bench/wkhtmltopdf/Containerfile" "$context/"
+  cp "$(fetch wkhtmltox-0.12.6.1-3.almalinux9.x86_64.rpm)" "$context/wkhtmltox.rpm"
+  quiet "$work/wkhtmltopdf.log" "$engine" build -t "$wkhtmltopdf" -f "$context/Containerfile" "$context"
+fi
+printf '%s\n%s\n%s\n' "$engine" "$gotenberg" "$wkhtmltopdf" > "$local_dir/containers"
+
+chrome=${CHROME_BINARY:-google-chrome}
+command -v "$chrome" >/dev/null || echo "Warning: $chrome not found; set CHROME_BINARY for the Chrome engines" >&2
+echo "Bench ready for PHP $version: $wrapper"

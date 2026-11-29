@@ -1,0 +1,65 @@
+{
+    "title": "Račun",
+    "number": "INV-EX-401",
+    "status": "Plaćeno",
+    "total_label": "Ukupan iznos",
+    "total": "33.260,00",
+    "currency": "RSD",
+    "issuer": {
+        "name": "Oblak Solutions DOO",
+        "address": ["Požeška 106/20", "11000 Beograd, Srbija"],
+        "registration": "PIB 111950421 · MB 21580007",
+        "website": "www.oblak.example",
+        "email": "prodaja@oblak.example"
+    },
+    "client": {
+        "heading": "Primalac računa",
+        "name": "Studio Javor Primer DOO",
+        "address": ["Ulica primera 14", "32000 Čačak", "Srbija"],
+        "identity": "PIB: TEST-RS-401"
+    },
+    "details": {
+        "heading": "Podaci o računu",
+        "rows": [
+            ["Datum izdavanja", "22. 02. 2026."],
+            ["Datum plaćanja", "26. 02. 2026."],
+            ["Broj predračuna", "PF-EX-401"]
+        ]
+    },
+    "items_heading": "Stavke računa",
+    "items_note": "Svi iznosi u RSD",
+    "columns": ["Opis", "Bez PDV-a", "PDV %", "Iznos PDV-a", "Sa PDV-om"],
+    "items": [
+        {"description": "Mesečno održavanje - srv.javor.example", "period": "(01.03.2026 - 31.03.2026)", "net": "6.000,00", "vat_rate": "20%", "vat": "1.200,00", "gross": "7.200,00"},
+        {"description": "Dodatak (srv.javor.example) - Abusix Premium RBL", "period": "(01.03.2026 - 31.03.2026)", "net": "1.200,00", "vat_rate": "20%", "vat": "240,00", "gross": "1.440,00"},
+        {"description": "Dodatak (srv.javor.example) - CloudLinux OS", "period": "(01.03.2026 - 31.03.2026)", "net": "2.000,00", "vat_rate": "20%", "vat": "400,00", "gross": "2.400,00"},
+        {"description": "Dodatak (srv.javor.example) - cPanel Premier 100", "period": "(01.03.2026 - 31.03.2026)", "net": "6.666,67", "vat_rate": "20%", "vat": "1.333,33", "gross": "8.000,00"},
+        {"description": "Dodatak (srv.javor.example) - Imunify 360", "period": "(01.03.2026 - 31.03.2026)", "net": "3.916,67", "vat_rate": "20%", "vat": "783,33", "gross": "4.700,00"},
+        {"description": "Dodatak (srv.javor.example) - jetBackup", "period": "(01.03.2026 - 31.03.2026)", "net": "666,67", "vat_rate": "20%", "vat": "133,33", "gross": "800,00"},
+        {"description": "Dodatak (srv.javor.example) - KernelCare Pro", "period": "(01.03.2026 - 31.03.2026)", "net": "600,00", "vat_rate": "20%", "vat": "120,00", "gross": "720,00"},
+        {"description": "Dodatak (srv.javor.example) - LiteSpeed Web server", "period": "(01.03.2026 - 31.03.2026)", "net": "6.666,67", "vat_rate": "20%", "vat": "1.333,33", "gross": "8.000,00"}
+    ],
+    "totals": {
+        "label": "Ukupno · RSD",
+        "net": "27.716,68",
+        "net_label": "Ukupno bez PDV-a",
+        "vat": "5.543,32",
+        "vat_label": "Ukupan PDV",
+        "gross": "33.260,00",
+        "gross_label": "Ukupno sa PDV-om"
+    },
+    "settlement": [
+        ["Primljene uplate", "33.260,00 RSD"],
+        ["Preostali iznos", "0,00 RSD"]
+    ],
+    "payment": {
+        "heading": "Podaci o plaćanju",
+        "method": "Bankovni prenos",
+        "fields": [
+            ["Primljene uplate", "33.260,00 RSD"],
+            ["Datum plaćanja", "26. 02. 2026."]
+        ],
+        "note": "Račun je izmiren. Nema preostalog iznosa za uplatu."
+    },
+    "footer": ["Hvala na poverenju.", "Ovaj (pred)račun važi bez pečata i potpisa."]
+}
