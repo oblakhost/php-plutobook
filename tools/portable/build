@@ -328,7 +328,7 @@ install_module() {
 # What the module may link, export and require, so it loads on glibc 2.28 with GCC 8's
 # runtime and keeps Cairo, FreeType, ICU and libcurl symbols to itself.
 check_module() {
-  local so=$1 variant=$2 allowed dynamic lib exports kind limit newest
+  local so=$1 variant=$2 allowed dynamic lib exports kind limit newest segments symbols
   allowed=" libc.so.6 libm.so.6 libpthread.so.0 libdl.so.2 librt.so.1 libstdc++.so.6 libgcc_s.so.1 $loader "
   case $variant in
     linux) allowed+="libcurl.so.4 " ;;
@@ -343,13 +343,18 @@ check_module() {
     return 1
   fi
   grep -Eq '\(FLAGS_1\).*NOW' <<<"$dynamic" || { echo "$so lacks -z now" >&2; return 1; }
-  if readelf -lW "$so" | grep -E 'GNU_STACK' | grep -q 'RWE'; then
+  # Each check reads the whole output before matching: piped into grep -q under pipefail, a
+  # writer that is still writing when grep exits on its match fails the pipeline, which turns
+  # a found problem into a passing check.
+  segments=$(readelf -lW "$so")
+  if grep -Eq 'GNU_STACK.*RWE' <<<"$segments"; then
     echo "$so has an executable stack" >&2
     return 1
   fi
   exports=$(nm -D --defined-only "$so" | awk '{print $NF}' | sort -u | paste -sd ' ')
   [[ $exports == get_module ]] || { echo "$so exports: $exports" >&2; return 1; }
-  if objdump -T "$so" | grep -q GLIBC_PRIVATE; then
+  symbols=$(objdump -T "$so")
+  if grep -q GLIBC_PRIVATE <<<"$symbols"; then
     echo "$so uses GLIBC_PRIVATE" >&2
     return 1
   fi
@@ -365,7 +370,7 @@ check_module() {
 }
 
 test_module() {
-  local version=$1 variant=$2 so="$dist/$2/php${1%.*}/plutobook.so" php
+  local version=$1 variant=$2 so="$dist/$2/php${1%.*}/plutobook.so" php info
   php="$root/.local/php/$version/nts/bin/php"
   # The linux variant runs against the oldest libcurl it supports.
   if [[ $variant == linux ]]; then export LD_LIBRARY_PATH="$stack/curl-7.68.0/lib"; fi
@@ -389,7 +394,8 @@ test_module() {
     fi
   fi
   if [[ -n $release ]]; then
-    "$php" -n -d "extension=$so" --ri plutobook | grep -Fq "$release"
+    info=$("$php" -n -d "extension=$so" --ri plutobook)
+    grep -Fq -- "$release" <<<"$info"
   fi
   if ((tests)); then
     PLUTOBOOK_MODULE="$so" PLUTOBOOK_TEST_FONTS="$stack/fonts" "$root/scripts/test-extension" "$version"
