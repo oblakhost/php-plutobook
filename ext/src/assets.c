@@ -499,7 +499,8 @@ plutobook_resource_data_t *php_plutobook_fetch_asset(void *closure, const char *
 	volatile php_plutobook_asset_status status = PHP_PLUTOBOOK_ASSET_READ_ERROR;
 	char detail[512] = "";
 	// After a timeout, skip remaining fetches so the renderer finishes quickly.
-	if (!doc->bailed && !EG(exception) && !php_plutobook_timed_out()) {
+	if (!doc->bailed && !EG(exception) && !php_plutobook_timed_out() &&
+	    !php_plutobook_out_of_memory()) {
 		zend_try
 		{
 			php_plutobook_asset_status found = PHP_PLUTOBOOK_ASSET_READ_ERROR;

@@ -17,6 +17,7 @@ ZEND_DECLARE_MODULE_GLOBALS(plutobook)
 
 static zend_class_entry *php_plutobook_exception;
 static zend_object_handlers php_plutobook_handlers;
+bool php_plutobook_delayed_oom;
 
 // Reject malformed sizes. PHP's legacy fallback of 0 would silently remove the cap.
 static bool php_plutobook_ini_size(const zend_ini_entry *entry, zend_string *value, zend_long max,
@@ -382,7 +383,8 @@ static plutobook_stream_status_t php_plutobook_write(void *closure, const char *
 {
 	php_plutobook_output *out = closure;
 	// A write error makes Cairo drop the remaining output, so a timeout ends rendering quickly.
-	if (out->failed || EG(exception) || php_plutobook_timed_out()) {
+	if (out->failed || EG(exception) || php_plutobook_timed_out() ||
+	    php_plutobook_out_of_memory()) {
 		return PLUTOBOOK_STREAM_STATUS_WRITE_ERROR;
 	}
 	// Let the renderer unwind its C++ stack before propagating a Zend bailout.
@@ -448,6 +450,11 @@ static bool php_plutobook_render(php_plutobook_document *doc, php_plutobook_outp
 		php_plutobook_free_bytes(out);
 		php_plutobook_raise_timeout();
 	}
+	// Leave a queued memory_limit error to the VM, without an exception of our own.
+	if (php_plutobook_out_of_memory()) {
+		php_plutobook_free_bytes(out);
+		return false;
+	}
 	// PlutoBook 0.20.0 can return true after Cairo reports a callback error.
 	if (!rendered || out->failed || EG(exception)) {
 		php_plutobook_fail_because("Unable to write the PDF output",
@@ -464,6 +471,9 @@ PHP_METHOD(PlutoBook_Document, toPdf)
 	php_plutobook_output out = {0};
 	if (!php_plutobook_ready(doc, true) || !php_plutobook_render(doc, &out)) {
 		php_plutobook_free_bytes(&out);
+		if (php_plutobook_out_of_memory()) {
+			return;
+		}
 		RETURN_THROWS();
 	}
 	if (!out.bytes) {
@@ -603,6 +613,13 @@ PHP_MINIT_FUNCTION(plutobook)
 	php_plutobook_set_packaged_fonts();
 #endif
 	REGISTER_INI_ENTRIES();
+#ifdef ZEND_HAS_OOM
+	// The patch releases that queue memory_limit errors (see binding.h).
+	zval *running = zend_get_constant_str(ZEND_STRL("PHP_VERSION_ID"));
+	zend_long id = running && Z_TYPE_P(running) == IS_LONG ? Z_LVAL_P(running) : 0;
+	php_plutobook_delayed_oom = (id >= 80235 && id < 80300) || (id >= 80336 && id < 80400) ||
+	                            (id >= 80427 && id < 80500) || id >= 80512;
+#endif
 	if (!php_plutobook_network_startup()) {
 		UNREGISTER_INI_ENTRIES();
 		return FAILURE;
