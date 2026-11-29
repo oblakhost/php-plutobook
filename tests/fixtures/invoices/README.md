@@ -42,6 +42,6 @@ move by 1/64 of a pixel.
 
 - Text sits about 0.35 mm lower and 0.1 mm further left than in Chromium. No
   word moves more than 0.7 mm, so compare text and positions, not pixels.
-- PlutoBook treats `overflow-wrap: anywhere` like `word-break: break-all`. It
-  splits words even where a space would fit, for example "cPanel Premier 1|00"
-  and "Republic of Serbi|a.". Chromium wraps these at the spaces.
+- Up to PlutoBook 0.20.0, `overflow-wrap: anywhere` split words even where a
+  space would fit, such as "cPanel Premier 1|00". PlutoBook 0.21.0 wraps at the
+  spaces, as Chromium does.
