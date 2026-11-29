@@ -60,6 +60,24 @@ foreach ($cases as $label => [$src, $hosts]) {
 }
 echo str_pad('remote base, no hosts', 28), plutobook_test_image($doc, 'img/dot.png', [], "$origin/"), "\n";
 
+echo "-- references\n";
+// Elements that are PHP references, as a by-reference foreach leaves them, count as their values.
+$hosts = ['EXAMPLE.COM', '127.0.0.1'];
+foreach ($hosts as &$host) {
+    $host = strtolower($host);
+}
+echo str_pad('string references', 28), plutobook_test_image($doc, "$origin/img/dot.png", $hosts), "\n";
+$numbers = [42];
+foreach ($numbers as &$number) {
+}
+try {
+    $doc->loadHtml('text', allowedHosts: $numbers);
+    echo "accepted\n";
+} catch (TypeError $e) {
+    echo get_class($e), ': ', $e->getMessage(), "\n";
+}
+unset($host, $number);
+
 echo "-- limits\n";
 ini_set('plutobook.max_asset_size', '1K');
 echo str_pad('Content-Length too large', 28), plutobook_test_image($doc, "$origin/big.png", $local, detail: false), "\n";
@@ -104,6 +122,9 @@ wildcard is subdomains only host-not-allowed (localhost is not in allowedHosts)
 any host                    loaded
 network off                 network-disabled (network access needs allowedHosts)
 remote base, no hosts       network-disabled (network access needs allowedHosts)
+-- references
+string references           loaded
+TypeError: PlutoBook\Document::loadHtml(): Argument #5 ($allowedHosts) must contain only strings, int given
 -- limits
 Content-Length too large    too-large
 chunked body too large      too-large
