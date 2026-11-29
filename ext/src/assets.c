@@ -438,8 +438,9 @@ static plutobook_resource_data_t *php_plutobook_read_asset(php_plutobook_documen
 		return NULL;
 	}
 	// Give PlutoBook ownership of one native buffer. Reading the verified fd
-	// keeps descriptor cleanup independent of Zend.
-	char *bytes = malloc(size);
+	// keeps descriptor cleanup independent of Zend. malloc(0) may return NULL, which would
+	// turn an empty file into a read error.
+	char *bytes = malloc(size ? size : 1);
 	size_t offset = 0;
 	while (bytes && offset < size) {
 		ssize_t n = read(reader, bytes + offset, size - offset);
