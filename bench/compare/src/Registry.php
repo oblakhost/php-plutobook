@@ -32,7 +32,7 @@ final class Registry
                     . ' Composer alone.',
                     'It can\'t lay out CSS Grid yet. The WHMCS stylesheet uses Grid in 7 rules, so the fixture'
                     . ' swaps them for flexbox; Chrome draws both versions the same.',
-                    'PlutoBook 0.20 doesn\'t draw CSS gradients (linear-gradient(), radial-gradient()) or more than'
+                    'PlutoBook 0.21 doesn\'t draw CSS gradients (linear-gradient(), radial-gradient()) or more than'
                     . ' one background layer, and the documents use them, so those backgrounds are missing. It shows'
                     . ' most on the ticket, whose white text sits on a dark gradient, and on the report\'s title band.'
                     . ' The ticket\'s "2026" is transparent text that shows a gradient through its letters'
@@ -41,9 +41,8 @@ final class Registry
                     . ' the foot of a page, and on the payment slip the tear-off slip moves to a second page.',
                     'It didn\'t hyphenate the contract (hyphens: auto) where Chrome did, so its lines break'
                     . ' differently.',
-                    'On the invoice, two line items wrap inside a word ("cPanel Premier 1|00") where Chrome wraps at a'
-                    . ' space, because PlutoBook treats overflow-wrap: anywhere like word-break: break-all. Its text'
-                    . ' also sits about 0.35 mm lower than Chrome\'s.',
+                    'Its text sits about 0.35 mm lower than Chrome\'s, so it matches by layout rather than pixel'
+                    . ' for pixel.',
                     'The documents\' @page rules set the paper and margins, so the adapter passes no options.',
                 ],
                 make: static fn (): HtmlRenderer => new Engines\PlutoBook(),
