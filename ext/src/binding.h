@@ -96,6 +96,23 @@ static inline bool php_plutobook_timed_out(void)
 #endif
 }
 
+// Since PHP 8.2.35, 8.3.36, 8.4.27 and 8.5.12, going over memory_limit queues the fatal error
+// and lets allocations go on up to the hard limit (memory_hard_limit_percent), where PHP kills
+// the process. The callbacks stop at the queued error, which the VM raises after the call.
+// The queue sits at the end of the executor globals, which older patch releases of the same
+// branch lack. They bail out as soon as the limit is reached, so the check stays off there.
+extern bool php_plutobook_delayed_oom;
+
+static inline bool php_plutobook_out_of_memory(void)
+{
+#ifdef ZEND_HAS_OOM
+	// Only a pending error: once raised, shutdown functions may still render.
+	return php_plutobook_delayed_oom && EG(delayed_oom).state == ZEND_OOM_STATE_PENDING;
+#else
+	return false;
+#endif
+}
+
 static inline void php_plutobook_raise_timeout(void)
 {
 #ifdef PHP_WIN32

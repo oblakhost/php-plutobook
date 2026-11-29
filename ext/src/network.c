@@ -166,6 +166,8 @@ HashTable *php_plutobook_parse_allowed_hosts(HashTable *hosts, uint32_t arg, boo
 	zval *entry;
 	ZEND_HASH_FOREACH_VAL(hosts, entry)
 	{
+		// A by-reference foreach leaves the array's elements as references.
+		ZVAL_DEREF(entry);
 		if (Z_TYPE_P(entry) != IS_STRING) {
 			zend_argument_type_error(arg, "must contain only strings, %s given",
 			                         zend_zval_type_name(entry));
