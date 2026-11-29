@@ -5,6 +5,13 @@
 Both are on
 [PlutoBook's roadmap](https://github.com/plutoprint/plutobook/blob/v0.21.0/README.md#roadmap).
 
+## No CSS gradients or layered backgrounds
+
+`linear-gradient()` and `radial-gradient()` backgrounds aren't drawn, and an
+element can have only one background layer. Use a solid colour, an image, or an
+inline SVG with a gradient instead. See PlutoBook's
+[feature list](https://github.com/plutoprint/plutobook/blob/v0.20.0/FEATURES.md#backgrounds-and-borders).
+
 ## One page size per document
 
 Only the first page's size and margins are used, and `@page :first` is the only

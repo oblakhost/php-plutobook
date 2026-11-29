@@ -1,0 +1,31 @@
+{
+    "name": "oblakhost/plutobook-compare-bench",
+    "description": "Render everyday documents with PlutoBook and other PHP PDF tools, and compare them",
+    "type": "project",
+    "license": "Apache-2.0",
+    "require": {
+        "php": ">=8.3",
+        "chrome-php/chrome": "^1.16",
+        "dompdf/dompdf": "^3.1",
+        "gotenberg/gotenberg-php": "^3.9",
+        "guzzlehttp/guzzle": "^7.9 || ^8.0",
+        "knplabs/knp-snappy": "^1.7",
+        "mpdf/mpdf": "^8.3",
+        "tecnickcom/tcpdf": "^6.11"
+    },
+    "autoload": {
+        "psr-4": {
+            "PdfBench\\": "src/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.37"
+        },
+        "sort-packages": true
+    },
+    "require-dev": {
+        "chillerlan/php-qrcode": "^6.0",
+        "picqer/php-barcode-generator": "^3.3"
+    }
+}

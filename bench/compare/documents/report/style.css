@@ -1,0 +1,851 @@
+/* Tidewater Cloud monthly operations report, A4. */
+
+:root {
+  --ink: #12263a;
+  --text: #24323f;
+  --muted: #5c6b79;
+  --rule: #d5dde4;
+  --rule-strong: #12324a;
+  --navy: #12324a;
+  --teal: #0d6f76;
+  --teal-soft: #e8f3f3;
+  --sand: #b9781c;
+  --sand-soft: #fbf3e4;
+  --zebra: #f3f6f9;
+  --group: #e4ecf2;
+  --good: #1d7f3a;
+  --warn: #c27a00;
+  --critical: #b8352a;
+  --critical-soft: #fbeceb;
+  --s1: #2465b0;
+  --s2: #e8742a;
+  --s3: #14a38b;
+  --past: #b8c6d4;
+}
+
+@page {
+  size: A4;
+  margin: 20mm 18mm 20mm 18mm;
+
+  @top-left {
+    content: "Tidewater Cloud  ·  Monthly Operations Report";
+    font-family: 'Inter', sans-serif;
+    font-size: 7.5pt;
+    font-weight: 600;
+    color: #12324a;
+    vertical-align: bottom;
+    padding-bottom: 6mm;
+  }
+  @top-right {
+    content: "October 2026";
+    font-family: 'Inter', sans-serif;
+    font-size: 7.5pt;
+    color: #5c6b79;
+    vertical-align: bottom;
+    padding-bottom: 6mm;
+  }
+  @bottom-left {
+    content: "Marlowe & Finch Retail Ltd.  ·  Account TW-40217  ·  Confidential";
+    font-family: 'Inter', sans-serif;
+    font-size: 7pt;
+    color: #5c6b79;
+    vertical-align: top;
+    padding-top: 6mm;
+  }
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: 'Inter', sans-serif;
+    font-size: 7pt;
+    font-weight: 600;
+    color: #12324a;
+    vertical-align: top;
+    padding-top: 6mm;
+  }
+}
+
+@page :first {
+  @top-left { content: none; }
+  @top-right { content: none; }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  font-size: 9pt;
+  line-height: 1.45;
+  color: var(--text);
+  background: #fff;
+  counter-reset: section figure;
+}
+
+p,
+ul,
+dl,
+figure {
+  margin: 0;
+}
+
+p {
+  orphans: 3;
+  widows: 3;
+}
+
+strong,
+b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ---- Masthead and title ---------------------------------------------------------------------- */
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 4mm;
+  border-bottom: 0.75pt solid var(--rule);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+}
+
+.logo {
+  width: 11mm;
+  height: 11mm;
+}
+
+.brand-name {
+  font-size: 12.5pt;
+  font-weight: 700;
+  color: var(--navy);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.brand-line {
+  font-size: 7.5pt;
+  color: var(--muted);
+}
+
+.doc-ref {
+  font-size: 7.5pt;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: right;
+}
+
+.title-block {
+  margin-top: 6mm;
+  padding: 7mm 7mm 6mm;
+  border-radius: 2.5mm;
+  background: linear-gradient(115deg, #12324a 0%, #164660 58%, #0d6f76 100%);
+  color: #fff;
+}
+
+.eyebrow {
+  font-size: 7.5pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fd6d2;
+}
+
+h1 {
+  margin: 1mm 0 2mm;
+  font-size: 30pt;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+
+.lede {
+  max-width: 125mm;
+  font-size: 10.5pt;
+  line-height: 1.4;
+  color: #d6e4ec;
+}
+
+.lede strong {
+  color: #fff;
+}
+
+.meta {
+  display: flex;
+  margin-top: 6mm;
+  padding-top: 3.5mm;
+  border-top: 0.75pt solid rgba(255, 255, 255, 0.25);
+}
+
+.meta div {
+  flex: 1 1 0;
+  padding-left: 3mm;
+  border-left: 0.75pt solid rgba(255, 255, 255, 0.25);
+}
+
+.meta div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.meta dt {
+  font-size: 6.5pt;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8fd6d2;
+}
+
+.meta dd {
+  margin: 0.5mm 0 0;
+  font-size: 9pt;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* ---- KPI tiles ---------------------------------------------------------------------------------- */
+
+.kpis {
+  display: flex;
+  gap: 3mm;
+  margin-top: 6mm;
+}
+
+.kpi {
+  flex: 1 1 0;
+  padding: 3mm 2.8mm 2.6mm;
+  border: 0.75pt solid var(--rule);
+  border-top: 1mm solid var(--navy);
+  border-radius: 1.5mm;
+}
+
+.kpi.good {
+  border-top-color: var(--good);
+}
+
+.kpi.warn {
+  border-top-color: var(--warn);
+}
+
+.kpi-label {
+  font-size: 6.8pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.kpi-value {
+  margin: 1.2mm 0 0.6mm;
+  font-size: 19pt;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.kpi-value small {
+  margin-left: 0.8mm;
+  font-size: 9.5pt;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.kpi-value small.pre {
+  margin: 0 0.5mm 0 0;
+}
+
+.kpi-note {
+  font-size: 7pt;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---- Headings and sections -------------------------------------------------------------------- */
+
+h2 {
+  margin: 8mm 0 3mm;
+  padding-bottom: 1.8mm;
+  border-bottom: 0.75pt solid var(--rule-strong);
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+section.numbered {
+  counter-increment: section;
+}
+
+section.numbered > h2::before {
+  content: counter(section);
+  display: inline-block;
+  width: 6.2mm;
+  margin-right: 2.6mm;
+  border-radius: 1.2mm;
+  background: var(--teal);
+  color: #fff;
+  font-size: 10pt;
+  line-height: 6.2mm;
+  text-align: center;
+  vertical-align: 0.4mm;
+}
+
+h3 {
+  margin: 6mm 0 2mm;
+  font-size: 10pt;
+  font-weight: 700;
+  color: var(--ink);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.intro {
+  margin-bottom: 3.5mm;
+  max-width: 160mm;
+  break-inside: avoid;
+  break-after: avoid;
+  page-break-inside: avoid;
+  page-break-after: avoid;
+}
+
+.small {
+  margin-top: 2.5mm;
+  font-size: 7.5pt;
+  color: var(--muted);
+}
+
+.summary .columns {
+  column-count: 2;
+  column-gap: 8mm;
+  column-rule: 0.5pt solid var(--rule);
+  font-size: 9.5pt;
+  line-height: 1.5;
+}
+
+.summary .columns p {
+  margin-bottom: 2.8mm;
+}
+
+.summary h2 {
+  margin-top: 9mm;
+}
+
+.signoff {
+  margin-top: 4mm;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.signoff span {
+  display: block;
+  font-size: 7.5pt;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* ---- Tables ------------------------------------------------------------------------------------- */
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8pt;
+  line-height: 1.35;
+}
+
+table.data thead {
+  display: table-header-group;
+}
+
+table.data th,
+table.data td {
+  padding: 1.3mm 2mm;
+  text-align: left;
+  vertical-align: top;
+}
+
+table.data thead th {
+  padding-top: 1.6mm;
+  padding-bottom: 1.6mm;
+  border-bottom: 1pt solid var(--rule-strong);
+  font-size: 6.8pt;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  vertical-align: bottom;
+}
+
+table.data tbody td,
+table.data tbody th {
+  border-bottom: 0.5pt solid var(--rule);
+}
+
+table.data tbody th {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+table.data tbody th,
+table.data tfoot th {
+  white-space: nowrap;
+}
+
+table.data tbody tr:nth-child(even) > * {
+  background: var(--zebra);
+}
+
+table.data tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+table.data tfoot th,
+table.data tfoot td {
+  border-top: 1pt solid var(--rule-strong);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+table.data .n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.regions {
+  margin-top: 1mm;
+}
+
+.incidents td:first-child {
+  width: 33mm;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.incidents td:nth-child(2) {
+  width: 22mm;
+  white-space: nowrap;
+}
+
+.incidents .where {
+  display: block;
+  font-size: 7pt;
+  color: var(--muted);
+}
+
+.sev {
+  display: inline-block;
+  width: 10.5mm;
+  margin-right: 1mm;
+  padding: 0.25mm 0;
+  border-radius: 0.8mm;
+  font-size: 6pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  vertical-align: 0.2mm;
+  color: #fff;
+}
+
+.sev2 {
+  background: var(--critical);
+}
+
+.sev3 {
+  background: var(--warn);
+}
+
+.evt {
+  background: #e3e8ee;
+  color: var(--muted);
+}
+
+/* ---- Callouts ----------------------------------------------------------------------------------- */
+
+.callout {
+  margin-top: 5mm;
+  padding: 3.5mm 4.5mm 3.8mm;
+  border-left: 1.2mm solid var(--teal);
+  border-radius: 0 1.5mm 1.5mm 0;
+  background: var(--teal-soft);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.callout h4 {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  margin: 0 0 1.4mm;
+  font-size: 9.5pt;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.callout h4 svg {
+  width: 4.2mm;
+  height: 4.2mm;
+  flex: none;
+}
+
+.callout.ahead {
+  border-left-color: var(--sand);
+  background: var(--sand-soft);
+}
+
+.callout.ahead h4 {
+  color: #8a5710;
+}
+
+.callout ul {
+  padding-left: 4.5mm;
+}
+
+.callout li + li {
+  margin-top: 1.2mm;
+}
+
+/* ---- Figures and charts ------------------------------------------------------------------------- */
+
+figure {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+figure.wide {
+  margin-top: 1mm;
+}
+
+figcaption {
+  margin-top: 1.5mm;
+  font-size: 7.6pt;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+figcaption::before {
+  counter-increment: figure;
+  content: "Figure " counter(figure) ". ";
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: 'Inter', sans-serif;
+}
+
+.chart text {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.chart .tick.y text {
+  text-anchor: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart .unit {
+  font-weight: 600;
+}
+
+.chart .legend text {
+  fill: var(--text);
+}
+
+.chart .note {
+  font-size: 10px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.chart .value {
+  text-anchor: middle;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.chart .grid line {
+  stroke: #e2e8ee;
+  stroke-width: 1;
+}
+
+.chart .axis,
+.chart .tick line {
+  stroke: #94a3b1;
+  stroke-width: 1;
+}
+
+.chart .weekend rect,
+.chart rect.weekend {
+  fill: #eff3f6;
+}
+
+.chart .sale {
+  fill: #fcefdf;
+}
+
+.chart .slo {
+  stroke: var(--critical);
+  stroke-width: 1.25;
+  stroke-dasharray: 5 3;
+}
+
+.chart .series {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart .series.s1 { stroke: var(--s1); }
+.chart .series.s2 { stroke: var(--s2); }
+.chart .series.s3 { stroke: var(--s3); }
+
+.chart rect.s1, .chart path.s1, .chart circle.s1 { fill: var(--s1); }
+.chart rect.s2, .chart path.s2, .chart circle.s2 { fill: var(--s2); }
+.chart rect.s3, .chart path.s3, .chart circle.s3 { fill: var(--s3); }
+.chart .past { fill: var(--past); }
+
+.chart .dot {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.split {
+  display: flex;
+  align-items: flex-start;
+  gap: 7mm;
+}
+
+.split-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+figure.tickets {
+  flex: 0 0 96mm;
+}
+
+figure.costs {
+  flex: 0 0 68mm;
+}
+
+.stats {
+  margin-top: 3.5mm;
+  padding: 0;
+  list-style: none;
+}
+
+.stats li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 2mm;
+  padding: 2mm 0;
+  border-top: 0.5pt solid var(--rule);
+}
+
+.stats b {
+  flex: 0 0 22mm;
+  font-size: 13pt;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.stats span {
+  flex: 0 0 100%;
+  padding-left: 24mm;
+  font-size: 7.5pt;
+  color: var(--muted);
+}
+
+.priority {
+  margin-top: 4mm;
+}
+
+.costs th[scope="row"] {
+  font-weight: 400;
+  color: var(--text);
+}
+
+.costs tr.sub > * {
+  border-top: 0.75pt solid var(--muted);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.costs tr.credit > * {
+  color: var(--good);
+}
+
+.capacity td:last-child {
+  width: 62mm;
+}
+
+.capacity tr.action td:last-child {
+  font-weight: 600;
+  color: #8a5710;
+}
+
+.capacity tr.action td:last-child::before {
+  content: "";
+  display: inline-block;
+  width: 1.8mm;
+  height: 1.8mm;
+  margin-right: 1.6mm;
+  border-radius: 50%;
+  background: var(--sand);
+  vertical-align: 0.15mm;
+}
+
+/* ---- Appendix ----------------------------------------------------------------------------------- */
+
+.appendix {
+  break-before: page;
+  page-break-before: always;
+}
+
+.appendix h2 {
+  margin-top: 0;
+}
+
+.appendix h2 span {
+  margin-left: 2mm;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+table.servers {
+  table-layout: fixed;
+  font-size: 7.4pt;
+  line-height: 1.3;
+}
+
+table.servers td {
+  white-space: nowrap;
+}
+
+table.servers th,
+table.servers td {
+  padding: 0.85mm 1.6mm;
+}
+
+table.servers thead th {
+  font-size: 6.4pt;
+  letter-spacing: 0.03em;
+}
+
+.servers .c-host { width: 24mm; }
+.servers .c-role { width: 26.5mm; }
+.servers .c-plan { width: 9.5mm; }
+.servers .c-num { width: 14mm; }
+.servers .c-cost { width: 17mm; }
+
+table.servers tbody td:first-child {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+table.servers tr.group th {
+  padding: 1.6mm 1.6mm 1.2mm;
+  border-bottom: 0.75pt solid var(--rule-strong);
+  background: var(--group);
+  font-size: 7.8pt;
+  font-weight: 700;
+  color: var(--ink);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+table.servers tr.group span {
+  margin-left: 3mm;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+table.servers .ref {
+  font-size: 6.6pt;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+table.servers tr.below > * {
+  background: var(--critical-soft);
+}
+
+table.servers tr.below td:nth-child(4) {
+  font-weight: 700;
+  color: var(--critical);
+}
+
+table.servers tbody.total th,
+table.servers tbody.total td {
+  padding-top: 1.6mm;
+  padding-bottom: 1.6mm;
+  border-top: 1pt solid var(--rule-strong);
+  border-bottom: 0;
+  background: none;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.mark-below {
+  padding: 0 1mm;
+  border-radius: 0.6mm;
+  background: var(--critical-soft);
+  color: var(--critical);
+  font-weight: 600;
+}
+
+.contacts {
+  margin-top: 7mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.contacts h3 {
+  margin-top: 0;
+}
+
+.contact-row {
+  display: flex;
+  gap: 6mm;
+  padding-top: 2.5mm;
+  border-top: 0.75pt solid var(--rule-strong);
+}
+
+.contact-row > div {
+  flex: 1 1 0;
+  font-size: 8pt;
+  color: var(--muted);
+}
+
+.contact-row .who {
+  margin-bottom: 0.8mm;
+  font-weight: 700;
+  color: var(--ink);
+}

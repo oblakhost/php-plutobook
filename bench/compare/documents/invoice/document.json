@@ -1,0 +1,6 @@
+{
+    "title": "Invoice",
+    "size": [210, 297],
+    "margins": [14, 15, 12, 15],
+    "source": "tests/fixtures/invoices/rsd-server-maintenance.html"
+}

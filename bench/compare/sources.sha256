@@ -1,0 +1,44 @@
+# Comparison bench inputs, checked 2026-11-27 against each project's release download.
+# Kept apart from tools/sources.sha256, which keys the Windows renderer cache.
+# Oniguruma gives mbstring the regular expressions mPDF requires.
+2a5cfc5ae259e4e97f86b68dfffc152cdaffe94e2060b770cb827238d769fc05  https://github.com/kkos/oniguruma/releases/download/v6.9.10/onig-6.9.10.tar.gz
+# wkhtmltopdf's last release, for the AlmaLinux 9 container.
+357a587c82f1c8a5faf78cebb0a387f780ca51db81d9d8350af27e0bc603524b  https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-3/wkhtmltox-0.12.6.1-3.almalinux9.x86_64.rpm
+# Liberation Sans as TTF, the font the invoice embeds as woff2, for the Dompdf and TCPDF ports.
+7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0  https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-2.1.5.tar.gz
+# Web fonts for the benchmark documents: Fontsource 5.3 subsets on jsDelivr, SIL Open Font License 1.1.
+# documents/fonts/*.css declares them; setup fetches every woff2 listed here.
+8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc  https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-latin-400-normal.woff2
+6744a7f509ebc6ab220a6cd4ea77e898adf014f03d88dcda5d45d8a9feefb4e9  https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-latin-ext-400-normal.woff2
+f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a  https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-latin-600-normal.woff2
+e4bdf67b0cd15ca9e184509275be95db942195d3cc2b17f6a0452f2adf75d0bf  https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-latin-ext-600-normal.woff2
+6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491  https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-latin-700-normal.woff2
+143f9504f1377012aa3e39c90c4354ef429cb0494b9ac0e1437f1a81e5412236  https://cdn.jsdelivr.net/npm/@fontsource/inter@5.3.0/files/inter-latin-ext-700-normal.woff2
+b62688707e0820a9cf2a98e9b0349fbb348fd17f76b70a05b53e7a668e3f406f  https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5.3.0/files/bricolage-grotesque-latin-500-normal.woff2
+3e1b5f0a56ee995b7c1445bc54e6ec98c5dffb585ef5c4baf86731cf68e27c61  https://cdn.jsdelivr.net/npm/@fontsource/bricolage-grotesque@5.3.0/files/bricolage-grotesque-latin-800-normal.woff2
+09aee8065d25508f23a4c3d92cd777ac869c52d93fd868a88f025d888a7937d6  https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5.3.0/files/noto-sans-latin-400-normal.woff2
+c8e6bf928ae88c948ebc49dbe1df01ea5505d12408904ea3302309b26487fbca  https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5.3.0/files/noto-sans-latin-ext-400-normal.woff2
+05af9e705d3b63aedba67197d19fb448b97353e1386930716c7e835b08f126ba  https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5.3.0/files/noto-sans-cyrillic-400-normal.woff2
+e77bfe1db912f687b0319b60de158cfada67f89c8ee4f8e2bd6020f970accbfb  https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5.3.0/files/noto-sans-latin-700-normal.woff2
+c0cd431266a7ed82d6f0dfe281e38a883c28a03eec1fdac308cc2f7c0ea39c3b  https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5.3.0/files/noto-sans-latin-ext-700-normal.woff2
+0980b97224d9130cf3f651c8ad15b9e0b1eb361d31c71259363ec2bbd5f70750  https://cdn.jsdelivr.net/npm/@fontsource/noto-sans@5.3.0/files/noto-sans-cyrillic-700-normal.woff2
+4e2ca0745c908761dc5c5db951662873887c59366fa1a5693ad22c0864abf1bd  https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-arabic@5.3.0/files/noto-sans-arabic-arabic-400-normal.woff2
+d2bf5ac762d07f769e4e644a1f919649317cb5b62e20ab9ae02918862627b723  https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-arabic@5.3.0/files/noto-sans-arabic-arabic-700-normal.woff2
+f86f14cbd1004f5795689ee9cc70d5d87d915f5135b30283525c1c7b8f0eb192  https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-devanagari@5.3.0/files/noto-sans-devanagari-devanagari-400-normal.woff2
+6a68069c959d7f3c02f4062dd9be85327448b5d753e95455b1c0320f37f68fc1  https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-devanagari@5.3.0/files/noto-sans-devanagari-devanagari-700-normal.woff2
+215a93c696f442034a46fbb382958f753fda60e30490683aeea6b235fcbb2b66  https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.0/files/barlow-condensed-latin-600-normal.woff2
+2515494e8cc2ca07c86ea78766cfa104b796aa6ed5d66821c01d51dbb0b52bce  https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.0/files/barlow-condensed-latin-800-normal.woff2
+14425ba9c695763c1547f48a206b7aa60350a33ae23de09f0407877f3fcd89eb  https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.0/files/jetbrains-mono-latin-400-normal.woff2
+d0d4e818808f2a0ba39b2b09d1989366f63494e295f003c7ef436697378507e8  https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.0/files/jetbrains-mono-latin-700-normal.woff2
+3b646991d30055a93a4ecc499713d4347953a74a947ecab435ab72070cbdab0e  https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.3.0/files/ibm-plex-sans-latin-400-normal.woff2
+c93d2a12aaa280f68b9ab7b726ff8dfedda67c99ef9abed047c1847a1cc6d583  https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.3.0/files/ibm-plex-sans-latin-ext-400-normal.woff2
+8960851d691c054ed38e259bdcf1a6190d157b4203ed5bb32c632a863fb8ec2f  https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.3.0/files/ibm-plex-sans-latin-600-normal.woff2
+b25dfd4f979e442ae1e25cd0894463434cf01ba21ac1a35d39f4a82bd4cc060e  https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.3.0/files/ibm-plex-sans-latin-ext-600-normal.woff2
+08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7  https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.0/files/ibm-plex-mono-latin-400-normal.woff2
+0d1f0b8d0722224e32e9f28261bdc86c79115be73444ae5eceb73976a1bcdf83  https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.0/files/ibm-plex-mono-latin-600-normal.woff2
+02194deb92d3975dd30e11a3824a1f1db32b48c93654e60560cb81ce8e7b5f95  https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5.3.1/files/source-serif-4-latin-400-normal.woff2
+78ff74ea29d0cc5594ff9efd5c0a30911691b89e9021e7bcf118b95e285e007f  https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5.3.1/files/source-serif-4-latin-ext-400-normal.woff2
+882b7c150c29f29d4f8daae6b8dcae8662aac7f28ca34b34615305154136ecfd  https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5.3.1/files/source-serif-4-latin-400-italic.woff2
+d06253118f11f443e5799217c5ecaf55f68a1681115fa3a1d947e8ca288e7b8c  https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5.3.1/files/source-serif-4-latin-ext-400-italic.woff2
+f2b7e1cf1d277b7608231868135648f8ad8e2b58d8e97ca088bee15dc357bee7  https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5.3.1/files/source-serif-4-latin-600-normal.woff2
+ba70bfd7a5f52800fb9abedfe1926db2b1b614b10cb8ac1e5798a14fb06a02d4  https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5.3.1/files/source-serif-4-latin-ext-600-normal.woff2

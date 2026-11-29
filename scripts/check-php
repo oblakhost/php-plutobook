@@ -6,10 +6,25 @@ version=${1:-8.2.36}
 flavor=nts
 source "$root/scripts/php-env.sh"
 files=()
+bench=() # bench/compare has its own Composer packages and PHP modules, so PHPStan runs it separately.
 while IFS= read -r -d '' file; do
   "$php" -n -l "$file" >/dev/null
-  [[ $file == *.stub.php ]] || files+=("$file")
+  if [[ $file == bench/compare/* ]]; then
+    bench+=("$file")
+  elif [[ $file != *.stub.php ]]; then
+    files+=("$file")
+  fi
 done < <(git ls-files --cached --others --exclude-standard -z -- '*.php')
+if ((${#bench[@]})); then
+  "$php" tools/qa/vendor/bin/phpcs --standard=phpcs.xml.dist "${bench[@]}"
+  bench_php="$root/.local/bench/$version/php"
+  if [[ -x $bench_php && -f bench/compare/vendor/autoload.php ]]; then
+    "$bench_php" tools/qa/vendor/bin/phpstan analyse --no-progress --configuration=phpstan.neon.dist \
+      --autoload-file=bench/compare/vendor/autoload.php "${bench[@]}"
+  else
+    echo "Skipping PHPStan for bench/compare: run bench/compare/setup $version first"
+  fi
+fi
 if ((${#files[@]})); then
   client="$TMPDIR/php-plutobook-fcgi.inc"
   archive=$("$root/scripts/fetch-source" php-8.2.36.tar.xz)

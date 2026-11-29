@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+# Render every benchmark document with every engine, and write a report to artifacts/bench/compare/.
+# --docs also rewrites docs/benchmarks.md and its pictures from the run.
+set -euo pipefail
+root=$(cd "$(dirname "$0")/../.." && pwd -P)
+bench="$root/bench/compare"
+usage() {
+  echo "Usage: bench/compare/run VERSION [--runs N] [--cold N] [--only ID,...] [--documents ID,...] [--save] [--docs]" >&2
+  exit 2
+}
+version=${1:-}
+[[ $version =~ ^8\.[0-9]+\.[0-9]+$ ]] || usage
+shift
+runs=50 cold=5 only= documents= save= docs=
+while (($#)); do
+  case $1 in
+    --runs) runs=${2:?}; shift 2 ;;
+    --cold) cold=${2:?}; shift 2 ;;
+    --only) only=${2:?}; shift 2 ;;
+    --documents) documents=${2:?}; shift 2 ;;
+    --save) save=1; shift ;;
+    --docs) docs=1; shift ;;
+    *) usage ;;
+  esac
+done
+if [[ -n $docs && ( -n $only || -n $documents ) ]]; then
+  echo "--docs needs every engine and document; leave out --only and --documents" >&2
+  exit 2
+fi
+if [[ -n $docs ]]; then
+  # The docs page links to the saved RESULTS.md, so a docs run saves it too, pictures included.
+  save=1
+  command -v magick >/dev/null || { echo "--docs needs ImageMagick for the pictures" >&2; exit 2; }
+fi
+php="$root/.local/bench/$version/php"
+[[ -x $php && -f $root/.local/bench/containers ]] || { echo "Run bench/compare/setup $version first" >&2; exit 1; }
+fixture=tests/fixtures/invoices/rsd-server-maintenance.html
+if [[ -z $documents || ,$documents, == *,invoice,* ]] && [[ ! -f $root/$fixture ]]; then
+  echo "Missing $fixture" >&2
+  exit 1
+fi
+{ read -r engine; read -r gotenberg_image; read -r wkhtmltopdf_image; } < "$root/.local/bench/containers"
+
+mkdir -p "$root/artifacts/bench/compare"
+out=$(mktemp -d "$root/artifacts/bench/compare/run.XXXXXX")
+# Chrome puts a Unix socket in TMPDIR, and socket paths are limited to 108 bytes, so keep it short.
+TMPDIR=$(mktemp -d "${TMPDIR:-/tmp}/pdf-bench.XXXXXX")
+export TMPDIR
+containers=(pdf-bench-gotenberg pdf-bench-wkhtmltopdf)
+stop_containers() { "$engine" rm -f "${containers[@]}" >/dev/null 2>&1 || true; }
+# Chrome processes carry their profile path, which lies under the run's scratch folder.
+trap 'stop_containers; pkill -KILL -f -- "$out/scratch/" 2>/dev/null || true; rm -rf -- "$TMPDIR"' EXIT
+trap 'exit 130' INT TERM
+stop_containers # Left over from an interrupted run.
+
+echo "Starting Gotenberg and wkhtmltopdf containers"
+started=$(date +%s%N)
+"$engine" run -d --rm --name pdf-bench-gotenberg -p 127.0.0.1::3000 "$gotenberg_image" >/dev/null
+gotenberg_url="http://$("$engine" port pdf-bench-gotenberg 3000/tcp | head -n 1)"
+for _ in $(seq 600); do
+  curl -fs "$gotenberg_url/health" >/dev/null && break
+  sleep 0.1
+done
+curl -fs "$gotenberg_url/health" >/dev/null || { echo "Gotenberg did not start" >&2; exit 1; }
+gotenberg_start_ms=$((($(date +%s%N) - started) / 1000000))
+# wkhtmltopdf sees the run directory at the same path, so Snappy's temporary files work unchanged.
+"$engine" run -d --rm --name pdf-bench-wkhtmltopdf --network none --user "$(id -u):$(id -g)" \
+  -v "$out:$out" "$wkhtmltopdf_image" sleep infinity >/dev/null
+printf '#!/bin/sh\nexec %q exec pdf-bench-wkhtmltopdf wkhtmltopdf "$@"\n' "$engine" > "$out/wkhtmltopdf"
+chmod 0755 "$out/wkhtmltopdf"
+exec_times=()
+for _ in $(seq 11); do
+  started=$(date +%s%N)
+  "$engine" exec pdf-bench-wkhtmltopdf true
+  exec_times+=($((($(date +%s%N) - started) / 1000000)))
+done
+exec_overhead_ms=$(printf '%s\n' "${exec_times[@]}" | sort -n | sed -n 6p)
+
+export PDF_BENCH_GOTENBERG_URL="$gotenberg_url" PDF_BENCH_WKHTMLTOPDF="$out/wkhtmltopdf" \
+  PDF_BENCH_CONTAINER_ENGINE="$engine" PDF_BENCH_GOTENBERG_IMAGE="$gotenberg_image" \
+  PDF_BENCH_GOTENBERG_START_MS="$gotenberg_start_ms" PDF_BENCH_EXEC_OVERHEAD_MS="$exec_overhead_ms"
+echo "Rendering in $out"
+"$php" "$bench/bench.php" all --out "$out" --runs "$runs" --cold "$cold" ${only:+--only "$only"} \
+  ${documents:+--documents "$documents"}
+stop_containers
+
+# Contact sheets: per document, pages 1 and 2 of the reference and then of each engine that rendered it.
+if command -v magick >/dev/null && command -v fc-match >/dev/null; then
+  font=$(fc-match -f '%{file}' 'DejaVu Sans')
+  pages="$out/pages"
+  mkdir -p "$pages"
+  while read -r doc page_count ids; do
+    for page in 1 2; do
+      ((page <= page_count)) || break
+      tiles=()
+      for id in reference $ids; do
+        pdf="$out/pdf/$doc/$id.pdf"
+        [[ $id == reference ]] && pdf="$out/references/$doc.pdf"
+        tile="$pages/$doc-$id-$page.png"
+        if ! pdftoppm -r 40 -png -f "$page" -l "$page" -singlefile "$pdf" "${tile%.png}" 2>/dev/null; then
+          magick "$pages/$doc-reference-$page.png" -fill white -colorize 100 "$tile" # No such page: blank.
+        fi
+        tiles+=(-label "$id" "$tile")
+      done
+      magick montage -font "$font" -pointsize 13 "${tiles[@]}" -tile 6x -geometry +6+6 -background '#e5e7eb' \
+        "$out/contact-$doc-page-$page.png"
+    done
+  done < <("$php" -r '$r = json_decode(file_get_contents($argv[1]), true);
+    foreach ($r["documents"] as $d) {
+        $ids = array_column(array_filter($d["results"], fn ($row) => $row["warm"]["pdf"] !== null), "engine");
+        echo $d["id"], " ", $d["pages"], " ", implode(" ", $ids), "\n";
+    }' "$out/results.json")
+else
+  echo "ImageMagick not found; skipping contact sheets" >&2
+fi
+
+"$php" "$bench/bench.php" report --out "$out" > "$out/RESULTS.md"
+if [[ -n $save ]]; then
+  mkdir -p "$bench/results"
+  rm -f "$bench/results/"contact-*.png
+  cp "$out/RESULTS.md" "$out"/contact-*.png "$bench/results/"
+  echo "Saved the report to bench/compare/results/"
+fi
+if [[ -n $docs ]]; then
+  assets="$root/docs/assets/benchmarks"
+  mkdir -p "$assets"
+  rm -f "$assets"/*.webp
+  for sheet in "$out"/contact-*-page-1.png; do
+    doc=${sheet#"$out"/contact-}
+    magick "$sheet" -strip -quality 80 "$assets/${doc%-page-1.png}.webp"
+  done
+  "$php" "$bench/bench.php" docs --out "$out" --page "$root/docs/benchmarks.md"
+fi
+echo "Report: $out/RESULTS.md"

@@ -1,0 +1,542 @@
+/* Tessera Language Studio letter: A4, two pages.
+   Each target language has its own tile colour, used for its sample, its table row
+   and the letterhead. */
+
+:root {
+  --ink: #1c2230;
+  --muted: #5d6576;
+  --faint: #8a91a0;
+  --hairline: #d9dce3;
+  --paper-tint: #f5f6f8;
+
+  --sr: #2a4a96;
+  --sr-tint: #eef1f9;
+  --ar: #0e7466;
+  --ar-tint: #ebf5f3;
+  --hi: #b4600f;
+  --hi-bar: #d97f26;
+  --hi-tint: #fcf3ea;
+
+  --sans: 'Noto Sans', 'Noto Sans Arabic', 'Noto Sans Devanagari', sans-serif;
+}
+
+@page {
+  size: A4;
+  margin: 16mm 18mm 24mm 22mm;
+
+  @top-left {
+    content: "Copperleaf Software Ltd · TLS-2026-0417 · 27 November 2026";
+    font: 7pt/1.4 'Noto Sans', sans-serif;
+    color: #5d6576;
+    vertical-align: bottom;
+    padding-bottom: 5mm;
+  }
+  @top-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font: 7pt/1.4 'Noto Sans', sans-serif;
+    color: #5d6576;
+    vertical-align: bottom;
+    padding-bottom: 5mm;
+  }
+}
+
+@page :first {
+  @top-left { content: none; }
+  @top-right { content: none; }
+
+  @bottom-left {
+    content: "Tessera Language Studio Ltd\A Registered in Scotland, no. SC704118\A VAT no. GB 391 4472 06";
+    white-space: pre;
+    font: 6.5pt/1.5 'Noto Sans', sans-serif;
+    color: #5d6576;
+    vertical-align: top;
+    padding-top: 6mm;
+  }
+  @bottom-center {
+    content: "Studios in Edinburgh, Belgrade, Dubai and Pune\A ISO 17100 certified translation services\A tessera.example";
+    white-space: pre;
+    font: 6.5pt/1.5 'Noto Sans', sans-serif;
+    color: #5d6576;
+    text-align: center;
+    vertical-align: top;
+    padding-top: 6mm;
+  }
+  @bottom-right {
+    content: "TLS-2026-0417\A Page " counter(page) " of " counter(pages);
+    white-space: pre;
+    font: 6.5pt/1.5 'Noto Sans', sans-serif;
+    color: #5d6576;
+    text-align: right;
+    vertical-align: top;
+    padding-top: 6mm;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 9.5pt;
+  line-height: 1.5;
+  color: var(--ink);
+  background: #fff;
+}
+
+p {
+  margin: 0 0 2.6mm;
+  orphans: 3;
+  widows: 3;
+}
+
+address {
+  font-style: normal;
+}
+
+/* Per-script tuning: Arabic and Devanagari need more room between lines. */
+:lang(ar) {
+  font-family: 'Noto Sans Arabic', 'Noto Sans', sans-serif;
+}
+:lang(hi) {
+  font-family: 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+}
+
+/* ---------- Letterhead ---------- */
+
+.letterhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-bottom: 4mm;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 3.2mm;
+}
+
+.mark {
+  width: 12mm;
+  height: 12mm;
+  flex: none;
+}
+
+.wordmark-name {
+  font-size: 21pt;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.wordmark-sub {
+  margin-top: 1.2mm;
+  font-size: 6.5pt;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sender {
+  text-align: right;
+  font-size: 7.5pt;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.tagline {
+  margin: 0 0 1.4mm;
+  font-size: 9pt;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tagline .dot {
+  color: var(--faint);
+  font-weight: 400;
+  margin: 0 0.6mm;
+}
+
+.c-sr { color: var(--sr); }
+.c-ar { color: var(--ar); }
+.c-hi { color: var(--hi); }
+
+.mosaic-rule {
+  height: 1.4mm;
+  background: linear-gradient(90deg,
+    var(--ink) 0 52%,
+    var(--sr) 52% 68%,
+    var(--ar) 68% 84%,
+    var(--hi-bar) 84% 100%);
+  border-radius: 0.7mm;
+}
+
+/* ---------- Addresses and references ---------- */
+
+.addressing {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin: 11mm 0 10mm;
+}
+
+.recipient {
+  width: 88mm;
+}
+
+.return-line {
+  display: inline-block;
+  margin: 0 0 2.4mm;
+  padding-bottom: 0.6mm;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 6.2pt;
+  color: var(--faint);
+}
+
+.recipient address {
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.meta {
+  margin: 1mm 0 0;
+  width: 66mm;
+  font-size: 7.8pt;
+  line-height: 1.4;
+}
+
+.meta div {
+  display: flex;
+  padding: 1.15mm 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.meta div:first-child {
+  border-top: 1px solid var(--hairline);
+}
+
+.meta dt {
+  width: 24mm;
+  flex: none;
+  color: var(--muted);
+}
+
+.meta dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* ---------- Body ---------- */
+
+.subject {
+  margin: 0 0 5mm;
+  font-size: 12pt;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+
+.subject-label {
+  display: block;
+  margin-bottom: 1mm;
+  font-size: 6.5pt;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  margin: 5.5mm 0 2.4mm;
+  font-size: 7pt;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  break-after: avoid;
+}
+
+h2::before {
+  content: "";
+  width: 2.2mm;
+  height: 2.2mm;
+  border-radius: 0.4mm;
+  background: var(--ink);
+}
+
+/* ---------- Samples ---------- */
+
+.sample {
+  --accent: var(--muted);
+  --accent-text: var(--muted);
+  --tint: var(--paper-tint);
+  margin: 0 0 2.6mm;
+  padding: 2.4mm 4mm 2.6mm;
+  padding-inline-start: 4.2mm;
+  border-inline-start: 1.1mm solid var(--accent);
+  border-start-end-radius: 1.6mm;
+  border-end-end-radius: 1.6mm;
+  background: var(--tint);
+  break-inside: avoid;
+}
+
+.sample-en { --accent: #b8bdc8; --accent-text: var(--muted); }
+.sample-sr { --accent: var(--sr); --accent-text: var(--sr); --tint: var(--sr-tint); }
+.sample-ar { --accent: var(--ar); --accent-text: var(--ar); --tint: var(--ar-tint); }
+.sample-hi { --accent: var(--hi-bar); --accent-text: var(--hi); --tint: var(--hi-tint); }
+
+.sample figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4mm;
+  margin-bottom: 1mm;
+}
+
+.sample .native {
+  font-size: 9pt;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.sample .meta {
+  font-family: var(--sans);
+  font-size: 6.5pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sample blockquote {
+  margin: 0;
+}
+
+.sample blockquote p {
+  margin: 0;
+  font-size: 9.5pt;
+  line-height: 1.55;
+}
+
+.sample-en blockquote p {
+  color: #3a4252;
+}
+
+.sample-ar blockquote p {
+  font-size: 10.5pt;
+  line-height: 1.8;
+}
+
+.sample-ar .native {
+  font-size: 10pt;
+}
+
+.sample-hi blockquote p {
+  line-height: 1.75;
+}
+
+/* ---------- Schedule table ---------- */
+
+.schedule {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1mm 0 2mm;
+  font-size: 8.6pt;
+  line-height: 1.4;
+  break-inside: avoid;
+}
+
+.schedule thead th {
+  padding: 0 2.4mm 1.6mm;
+  border-bottom: 2px solid var(--ink);
+  font-size: 6.5pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--muted);
+}
+
+.schedule td,
+.schedule tbody th {
+  padding: 2mm 2.4mm;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.schedule thead th:first-child,
+.schedule tbody th {
+  padding-left: 0;
+}
+
+.schedule tbody th {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.schedule .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.schedule th.num:last-child,
+.schedule td.num:last-child {
+  padding-right: 0;
+}
+
+.schedule .swatch {
+  display: inline-block;
+  width: 2.6mm;
+  height: 2.6mm;
+  margin-right: 2.2mm;
+  border-radius: 0.5mm;
+  vertical-align: -0.2mm;
+  background: var(--row);
+}
+
+.schedule .endonym {
+  margin-left: 1.2mm;
+  font-weight: 400;
+  color: var(--row-text);
+}
+
+.row-sr { --row: var(--sr); --row-text: var(--sr); }
+.row-ar { --row: var(--ar); --row-text: var(--ar); }
+.row-hi { --row: var(--hi-bar); --row-text: var(--hi); }
+
+.schedule .dir {
+  width: 4.2mm;
+  height: 2.1mm;
+  margin-right: 1.6mm;
+  vertical-align: 0;
+  fill: none;
+  stroke: var(--row);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.schedule tfoot th,
+.schedule tfoot td {
+  padding: 2mm 2.4mm 0;
+  font-weight: 700;
+  text-align: left;
+  border-top: 2px solid var(--ink);
+  border-bottom: 0;
+}
+
+.schedule tfoot th {
+  padding-left: 0;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.schedule tfoot td.num {
+  text-align: right;
+}
+
+.table-note {
+  font-size: 7.6pt;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- Closing ---------- */
+
+.closing {
+  margin-top: 4.5mm;
+  break-inside: avoid;
+}
+
+.closing p {
+  margin: 0;
+}
+
+.signature {
+  display: block;
+  width: 46mm;
+  height: 12.6mm;
+  margin: 1.5mm 0 1mm -1mm;
+  fill: none;
+  stroke: #22357a;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.signatory {
+  line-height: 1.45;
+}
+
+.enclosures {
+  margin: 5mm 0 0;
+  font-size: 7.8pt;
+  line-height: 1.45;
+}
+
+.enclosures div {
+  display: flex;
+  margin-bottom: 0.6mm;
+}
+
+.enclosures dt {
+  width: 22mm;
+  flex: none;
+  color: var(--muted);
+}
+
+.enclosures dd {
+  margin: 0;
+}
+
+.countersign {
+  margin-top: 7mm;
+  padding: 3mm 4mm 3.4mm;
+  border: 0.25mm dashed #b8bdc8;
+  border-radius: 1.6mm;
+  break-inside: avoid;
+}
+
+.countersign h2 {
+  margin: 0 0 7mm;
+}
+
+.fields {
+  display: flex;
+  gap: 6mm;
+}
+
+.field {
+  flex: 1 1 0;
+}
+
+.field-short {
+  flex: 0 0 30mm;
+}
+
+.field .line {
+  display: block;
+  border-bottom: 0.25mm solid var(--ink);
+}
+
+.field .label {
+  display: block;
+  margin-top: 1mm;
+  font-size: 6.5pt;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
