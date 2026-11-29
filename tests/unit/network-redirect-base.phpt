@@ -19,7 +19,7 @@ STDOUT
 require __DIR__ . '/network.inc';
 $port = plutobook_test_server('tcp');
 $origin = "http://127.0.0.1:$port";
-// PlutoBook 0.20.0 resolves a stylesheet's links against the URL it requested: its
+// PlutoBook 0.21.0 resolves a stylesheet's links against the URL it requested: its
 // resource API has no field for the address a redirect led to. /redirect/style.css
 // redirects to /style.css, whose font is fonts/face.ttf, so PlutoBook asks for
 // /redirect/fonts/face.ttf. README: "Downloads". If this starts loading the font,

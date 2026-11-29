@@ -5,8 +5,8 @@ df50a00d2b453096608bf2bd98a9fab9a3df8678a77b93011b65c3cfe9a018fa  https://www.ph
 607602acaf0c3061818e9916ec44a058e8b3d43959a83862b9cd3ec7bf5b785f  https://www.php.net/distributions/php-8.5.13.tar.xz
 5f84beaa3d763aee1e4feed99bf54ec692c383b322e25626807b589238c3a087  https://www.php.net/distributions/php-8.6.0.tar.xz
 04f8b003da4e3a2459056591fbfebd02b4dc3e5adeb158616b90cf55a65113ec  https://getcomposer.org/download/2.11.3/composer.phar
-# PlutoBook v0.20.0, immutable commit archive
-eb50eaba0c2868737331cd67339b049134e714f77e2447d836c178fca7103a7f  https://codeload.github.com/plutoprint/plutobook/tar.gz/8df624e11bd55d8e4f276ebf559335aa29fb926c
+# PlutoBook v0.21.0, immutable commit archive (the tag's commit; same files as the tag archive)
+cb6f4b452601f25a43e0a570d7358ed4926e556be2e47ee76d5d6ea0a0f07e8b  https://codeload.github.com/plutoprint/plutobook/tar.gz/a84dba6b92466a5aaae00ab375753333e8503d4d
 # Private renderer tool and invoice fonts
 4e076606f2afff7881d195574bddcd8d89286f35a17b4977a216f535dc0c74ac  https://files.pythonhosted.org/packages/48/d8/6c1dd1c740b7d5fd73a6ad67900a09e3dd6642013f58fa9e22ae6faaffc7/meson-1.9.1.tar.gz
 fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7  https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2
@@ -14,7 +14,7 @@ fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7  https://github
 # map entry. The release publishes no checksum; this one matches Homebrew's font-inter cask.
 9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e  https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip
 # Source fallbacks from PlutoBook's pinned subproject manifests
-3ad89b8588e6644bd4e49981480d48b21289eebbcd4f0a1a4afb1c29f99b6ab4  https://github.com/libexpat/libexpat/releases/download/R_2_8_2/expat-2.8.2.tar.xz
+1e727b8933ec51a77a9a9d9afcf8e688bce45d907c13e36ab7393fe36e703182  https://github.com/libexpat/libexpat/releases/download/R_2_8_5/expat-2.8.5.tar.xz
 ecae8008e2cc9ade2f2c1bb9d5e6d4fb73e7c433866a056bd82980741571a022  https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.4.1/libjpeg-turbo-3.1.4.1.tar.gz
 e4ab7009bf0629fd11982d4c2aa83964cf244cffba7347ecd39019a9e38c4564  https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.6.0.tar.gz
 # libcurl for remote assets when the host lacks its development files.
@@ -29,14 +29,18 @@ d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c  https://www.ca
 d20d5e20516a550817026b0074c4051ff4342da43f0600827316ea85f89d1d38  https://github.com/mesonbuild/wrapdb/releases/download/libpng_1.6.59-1/libpng_1.6.59-1_patch.zip
 d7a0654783a4da529d1bb793b7ad9c3318020af77667bcae35f95d0e42a792f3  https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.xz
 5ae7a2e92f823df118cfb8c1b23d94e3117864392b3446581d669049b2fba6dd  https://github.com/mesonbuild/wrapdb/releases/download/zlib_1.3.2-1/zlib_1.3.2-1_patch.zip
-36bc4f1cc413335368ee656c42afca65c5a3987e8768cc28cf11ba775e785a5f  https://download.savannah.gnu.org/releases/freetype/freetype-2.14.3.tar.xz
+93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5  https://download.savannah.gnu.org/releases/freetype/freetype-2.15.0.tar.xz
 4f7b554a38cdf78c033f666c8871f3749e14a094f65a07f630c91ed0b43d35e3  https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/2.18.3/fontconfig-2.18.3.tar.xz
 3553d943401c34ab9b8c75f35cdb8452ca660233b0e9d4a22395ce5245484bd7  https://github.com/harfbuzz/harfbuzz/releases/download/13.0.1/harfbuzz-13.0.1.tar.xz
-3d4ec67cce3ced0388f0c4b4c62b27d8059dcb520a7d49cf317cd8d4d5b44fb1  https://github.com/mesonbuild/wrapdb/releases/download/expat_2.8.2-1/expat_2.8.2-1_patch.zip
+38120ab785e70f03e79a226e1849fcf4aaa406b05e69c30bb5d6826b8553dc04  https://github.com/mesonbuild/wrapdb/releases/download/expat_2.8.5-1/expat_2.8.5-1_patch.zip
 3e99687b5c435d4b209630e2d2ebb79906c984685e78635078b672e03c89df35  https://github.com/unicode-org/icu/releases/download/release-78.2/icu4c-78.2-sources.tgz
 a21033c878bf6f09a11888038add7cc070ed6d7e146fc6b4061b547722fc7925  https://github.com/mesonbuild/wrapdb/releases/download/icu_78.2-1/icu_78.2-1_patch.zip
 a91f949bd46c322af33053b2c86bb75ce72d3edc765e65b08313647997e7e3de  https://github.com/mesonbuild/wrapdb/releases/download/libjpeg-turbo_3.1.4.1-2/libjpeg-turbo_3.1.4.1-2_patch.zip
 e23e8485fc85c14767c26b8ecff8737b3993d070ae459e9620f3b7afdb6b9977  https://github.com/mesonbuild/wrapdb/releases/download/libwebp_1.6.0-1/libwebp_1.6.0-1_patch.zip
+# Brotli for FreeType's WOFF2 support. PlutoBook 0.21.0 enables it but ships no wrap: its
+# release builds take google-brotli from WrapDB, pinned here as tools/portable/wraps does.
+e720a6ca29428b803f4ad165371771f5398faba397edf6778837a18599ea13ff  https://github.com/mesonbuild/wrapdb/releases/download/google-brotli_1.1.0-3/brotli-1.1.0.tar.gz
+77e75a3bb019a4b653195a15af17cc65c56fb8cced2519154fce4e6bb43c74e2  https://github.com/mesonbuild/wrapdb/releases/download/google-brotli_1.1.0-3/google-brotli_1.1.0-3_patch.zip
 # Fontconfig 2.18 needs Meson 1.11 or later.
 ab0a6ca09f8ef70c564c8241fb5a23957886a0b53fb58412b5e07eaf07dba743  https://files.pythonhosted.org/packages/f9/c9/8c9983f4f3d9c4e22fd76bcf8cd053e4472aefae45fd044669b6daa34b53/meson-1.12.1.tar.gz
 # nFPM for the deb and rpm packages (scripts/build-packages), checked against the
@@ -51,6 +55,6 @@ b724240722276a27f6e770b952121a3afd097129d8c9fe18e6272dc34192035a  https://curl.s
 3809fd405ac0d154bb5f3525ebc91dd06e282ddd25fcccffa21df44ba470b64a  https://codeload.github.com/nikic/PHP-Parser/tar.gz/refs/tags/v4.15.1
 # PHP Windows SDK 2.9.0, immutable commit archive
 c071abbb1c561d9f1109068a4ef4f46bf3f11c0bd68cd20a29b02067f3d4b04b  https://codeload.github.com/php/php-sdk-binary-tools/tar.gz/81b356186db123ce9cd65149cee4683211a59ebd
-5ecb409605051160a965b995ca41004ebde16f2d2c4e94ef1a135bec16ac5863  https://github.com/plutoprint/plutobook/releases/download/v0.20.0/plutobook-0.20.0-win-x64.zip
+4f6499ac0f8d396895c6a0b97eaee0736fe05f74f0f20bd9080531af2b10a8cc  https://github.com/plutoprint/plutobook/releases/download/v0.21.0/plutobook-0.21.0-win-x64.zip
 889b08e67ff0f7aae59f58619f4f73da7b4998ae2b6f96e1a4b0acaf89d6c280  https://downloads.php.net/~windows/php-sdk/deps/vs17/x64/openssl-3.5.9-vs17-x64.zip
 2d47f60a56fd435137aae6aa874eab5eddacb5611e82ea0eaf21687382f312da  https://downloads.php.net/~windows/php-sdk/deps/vs17/x64/zlib-1.3.2-1-vs17-x64.zip

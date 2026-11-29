@@ -448,7 +448,7 @@ static bool php_plutobook_render(php_plutobook_document *doc, php_plutobook_outp
 		php_plutobook_free_bytes(out);
 		php_plutobook_raise_timeout();
 	}
-	// PlutoBook 0.20.0 can return true after Cairo reports a callback error.
+	// PlutoBook returns true even after Cairo reports a callback error.
 	if (!rendered || out->failed || EG(exception)) {
 		php_plutobook_fail_because("Unable to write the PDF output",
 		                           out->failure ? out->failure : php_plutobook_renderer_detail());

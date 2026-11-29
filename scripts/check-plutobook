@@ -5,7 +5,7 @@ root=$(cd "$(dirname "$0")/.." && pwd -P)
 version=${1:-8.2.36}
 flavor=nts
 source "$root/scripts/php-env.sh"
-engine="$root/.local/plutobook/0.20.0"
+engine="$root/.local/plutobook/0.21.0"
 export FONTCONFIG_FILE="$engine/etc/fonts/fonts.conf"
 export XDG_CACHE_HOME="$root/.cache"
 base="$root/artifacts/renderer"

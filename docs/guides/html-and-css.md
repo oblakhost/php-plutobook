@@ -29,8 +29,14 @@ mark yours `!important` too. (Browsers handle this differently.)
 PlutoBook supports most of CSS 3 and parts of CSS 4, including flexbox, tables,
 multiple columns, transforms, custom properties and media queries. JavaScript and
 CSS Grid don't work yet. PlutoBook's
-[feature list](https://github.com/plutoprint/plutobook/blob/v0.20.0/FEATURES.md)
+[feature list](https://github.com/plutoprint/plutobook/blob/v0.21.0/FEATURES.md)
 has the details, and [Limitations](../limitations.md) lists what to avoid.
+
+Web fonts can be TrueType, OpenType, WOFF or WOFF2. PlutoBook's own
+`-pluto-page-scale` property on `@page` takes a number or a percentage, such as
+`0.9` or `90%`; since PlutoBook 0.21.0 it no longer accepts `auto`. Content wider
+than the page is shrunk to fit on top of that scale, unless `@page` sets
+`-pluto-shrink-to-fit: none`.
 
 Images, stylesheets and fonts referenced by the HTML need a folder or a list of
 allowed websites; see [Local images, stylesheets and fonts](local-files.md) and

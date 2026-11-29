@@ -18,7 +18,7 @@ cp -Rf "$root/ext/." "$build/"
 # PHPT writes failure diffs and temporary scripts beside its cases.
 cp -Rf "$root/tests" "$build/test-suite"
 cd "$build"
-engine="$root/.local/plutobook/0.20.0"
+engine="$root/.local/plutobook/0.21.0"
 [[ -d "$engine" ]] || { echo "Build the pinned PlutoBook library under $engine first" >&2; exit 1; }
 export PKG_CONFIG_PATH="$engine/lib/pkgconfig:$engine/lib64/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 export LD_LIBRARY_PATH="$engine/lib:$engine/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"

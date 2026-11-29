@@ -98,12 +98,10 @@ stack_plutobook() {
   local obj="$src/obj"
   rm -rf "$src"
   unpack meson-1.12.1.tar.gz "$work/meson"
-  unpack 8df624e11bd55d8e4f276ebf559335aa29fb926c "$src/source"
-  # Font variations only for variable fonts (plutobook#84), which avoids the Cairo leak.
-  patch -p0 -d "$src/source" < "$root/tools/patches/plutobook-0.20.0-static-font-variations.patch"
+  unpack a84dba6b92466a5aaae00ab375753333e8503d4d "$src/source"
   # Each glyph's characters go into the PDF, so that ligatures, tabular figures and
   # localized forms stay copyable and searchable.
-  patch -p0 -d "$src/source" < "$root/tools/patches/plutobook-0.20.0-text-clusters.patch"
+  patch -p0 -d "$src/source" < "$root/tools/patches/plutobook-0.21.0-text-clusters.patch"
   # The wraps replace Cairo's outdated nested wraps. The Fontconfig wrap adds two patches
   # for a bundled copy, which cannot use the system's caches: a process without a writable
   # cache directory would print an error for every font directory, and writing its own
@@ -121,23 +119,31 @@ stack_plutobook() {
   done
   # Fontconfig reads the server's configuration and caches, not paths in this container.
   # -fPIC as well: libjpeg-turbo's wrap builds its SIMD code without PIC for static builds.
-  CFLAGS="$cflags -fPIC" CXXFLAGS="$cflags -fPIC" \
+  # Brotli decodes WOFF2 fonts in FreeType. PlutoBook accepts format("woff2") sources only
+  # when FT_CONFIG_OPTION_USE_BROTLI is defined, but FreeType's Meson dependency keeps the
+  # ftoption.h it generates to itself, so PlutoBook gets the define here.
+  CFLAGS="$cflags -fPIC" CXXFLAGS="$cflags -fPIC -DFT_CONFIG_OPTION_USE_BROTLI" \
     python3 "$work/meson/meson.py" setup "$obj" "$src/source" \
     --prefix=/opt/plutobook --libdir=lib --buildtype=release --default-library=static \
     --wrap-mode=nodownload -Db_staticpic=true \
-    --force-fallback-for=cairo,pixman-1,libpng,zlib,freetype2,fontconfig,harfbuzz,expat,icu,libturbojpeg,libwebp \
+    --force-fallback-for=cairo,pixman-1,libpng,zlib,freetype2,fontconfig,harfbuzz,expat,icu,libturbojpeg,libwebp,libbrotlidec \
     -Dcurl=disabled -Dturbojpeg=enabled -Dwebp=enabled \
     -Dtools=disabled -Dexamples=disabled -Dtests=disabled \
     -Dfontconfig:baseconfig-dir=/etc/fonts -Dfontconfig:config-dir=/etc/fonts/conf.d \
     -Dfontconfig:template-dir=/usr/share/fontconfig/conf.avail \
     -Dfontconfig:cache-dir=/var/cache/fontconfig -Dfontconfig:additional-fonts-dirs=no \
     -Dfontconfig:cache-build=disabled -Dfontconfig:nls=disabled \
-    -Dfreetype2:bzip2=disabled -Dfreetype2:brotli=disabled -Dpixman:openmp=disabled
+    -Dfreetype2:bzip2=disabled -Dfreetype2:brotli=enabled -Dpixman:openmp=disabled
   icu_trim
   python3 "$work/meson/meson.py" compile -C "$obj" -j "$jobs"
   python3 "$work/meson/meson.py" install -C "$obj" --no-rebuild --destdir "$src/stage"
   rm -rf "$stack/plutobook"
   cp -a "$src/stage/opt/plutobook" "$stack/plutobook"
+  # Brotli's wrap installs only shared builds, and Meson leaves the static libraries it
+  # doesn't install as thin archives. FreeType's WOFF2 support needs them as real ones.
+  for name in brotli_decoder brotli_common; do
+    (cd "$obj/subprojects/brotli-1.1.0" && ar rcs "$stack/plutobook/lib/lib$name.a" "lib$name.a.p"/*.o)
+  done
   local reduced built
   reduced=$(stat -c %s "$src/source/subprojects/icu/source/data/in/icudt78l.dat")
   built=$(stat -c %s "$stack/plutobook/lib/libsicudata.a")
@@ -214,8 +220,8 @@ stack_curl_el8() {
 stack_licenses() {
   local out="$stack/licenses" sub="$work/plutobook/source/subprojects" dir name file
   rm -rf "$out"
-  mkdir -p "$out/plutobook-0.20.0"
-  cp -R "$work/plutobook/source"/{LICENSE,CREDITS,licenses} "$out/plutobook-0.20.0/"
+  mkdir -p "$out/plutobook-0.21.0"
+  cp -R "$work/plutobook/source"/{LICENSE,CREDITS,licenses} "$out/plutobook-0.21.0/"
   for dir in "$sub"/*/; do
     name=$(basename "$dir")
     [[ $name == packagecache || $name == packagefiles ]] && continue
@@ -236,7 +242,7 @@ stack_licenses() {
 stack_bundles() {
   local lib="$stack/plutobook/lib" name archives=() pc
   for name in plutobook cairo pixman-1 harfbuzz fontconfig freetype png16 z expat \
-    sicuuc sicudata turbojpeg webp sharpyuv; do
+    sicuuc sicudata turbojpeg webp sharpyuv brotli_decoder brotli_common; do
     [[ -f "$lib/lib$name.a" ]] || { echo "Missing static library lib$name.a" >&2; exit 1; }
     archives+=("$lib/lib$name.a")
   done
@@ -249,7 +255,7 @@ stack_bundles() {
     cat > "$pc/plutobook.pc" <<PC
 Name: PlutoBook
 Description: PlutoBook and its rendering libraries, linked statically
-Version: 0.20.0
+Version: 0.21.0
 Cflags: -I$stack/plutobook/include/plutobook
 Libs: -L$stack/lib -lplutobook-$variant -lstdc++ -lm -ldl -lrt
 PC
@@ -446,7 +452,7 @@ stack_mpl_sources() {
   mkdir -p "$out/cairo-1.18.4/src" "$out/patches"
   # Extracted subprojects and the download cache are upstream archives, not PlutoBook.
   rsync -a --include='/subprojects/packagefiles/***' --exclude='/subprojects/*/' \
-    --exclude='/subprojects/.wraplock' "$source/" "$out/plutobook-0.20.0/"
+    --exclude='/subprojects/.wraplock' "$source/" "$out/plutobook-0.21.0/"
   cp "$source"/subprojects/cairo-1.18.4/src/{cairo-surface-wrapper.c,cairo-scaled-font-subsets.c} \
     "$out/cairo-1.18.4/src/"
   cp "$root"/tools/patches/*.patch "$out/patches/"
@@ -454,9 +460,8 @@ stack_mpl_sources() {
     cat <<'TXT'
 MPL-covered source code in the php-plutobook portable modules
 
-plutobook-0.20.0/  PlutoBook 0.20.0 (MPL-2.0) as built, with
-                   patches/plutobook-0.20.0-static-font-variations.patch and
-                   patches/plutobook-0.20.0-text-clusters.patch applied.
+plutobook-0.21.0/  PlutoBook 0.21.0 (MPL-2.0) as built, with
+                   patches/plutobook-0.21.0-text-clusters.patch applied.
                    subprojects/ holds the Meson wraps and patch files used for the
                    bundled libraries, including Cairo's font options fix in
                    subprojects/packagefiles/cairo-fix-font-options-leaks.patch.
@@ -466,7 +471,7 @@ patches/           This project's patches to PlutoBook and Fontconfig.
 
 Unmodified upstream sources (SHA-256 and URL):
 TXT
-    grep -E '/(8df624e11bd55d8e4f276ebf559335aa29fb926c|cairo-1\.18\.4\.tar\.xz)$' "$root/tools/sources.sha256"
+    grep -E '/(a84dba6b92466a5aaae00ab375753333e8503d4d|cairo-1\.18\.4\.tar\.xz)$' "$root/tools/sources.sha256"
   } > "$out/SOURCES.txt"
 }
 
