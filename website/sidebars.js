@@ -41,6 +41,7 @@ const sidebars = {
     },
     'security-model',
     'limitations',
+    'benchmarks',
     {
       type: 'link',
       label: 'Contributing',
