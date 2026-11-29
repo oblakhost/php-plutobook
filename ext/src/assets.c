@@ -454,7 +454,16 @@ static plutobook_resource_data_t *php_plutobook_read_asset(php_plutobook_documen
 	close(reader);
 	plutobook_resource_data_t *result = NULL;
 	if (offset == size) {
-		const char *mime = php_plutobook_mime_from_path(path, strlen(path));
+		// Like a web server, take the type from the URL: a symlink into a content-addressed
+		// store can lead to a file without an extension. The resolved file is the fallback.
+		char decoded[MAXPATHLEN];
+		const char *mime = "";
+		if (php_plutobook_decode_file_url(url, decoded) == PHP_PLUTOBOOK_ASSET_OK) {
+			mime = php_plutobook_mime_from_path(decoded, strlen(decoded));
+		}
+		if (!*mime) {
+			mime = php_plutobook_mime_from_path(path, strlen(path));
+		}
 		result = plutobook_resource_data_create_without_copy(bytes, (unsigned int)size, mime, "",
 		                                                     free, bytes);
 	}
