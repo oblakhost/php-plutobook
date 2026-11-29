@@ -13,8 +13,8 @@
 #include <time.h>
 #endif
 
-#if PLUTOBOOK_VERSION != PLUTOBOOK_VERSION_ENCODE(0, 20, 0)
-#error "PlutoBook 0.20.0 is required"
+#if PLUTOBOOK_VERSION != PLUTOBOOK_VERSION_ENCODE(0, 21, 0)
+#error "PlutoBook 0.21.0 is required"
 #endif
 #if LIBCURL_VERSION_NUM < 0x074400
 #error "libcurl 7.68.0 or newer is required"

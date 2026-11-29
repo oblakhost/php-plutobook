@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd -P)
-version=0.20.0
+version=0.21.0
 build="$root/build/plutobook/$version"
 prefix="$root/.local/plutobook/$version"
 licenses="$prefix/share/licenses"
@@ -61,12 +61,12 @@ cmake_dependency() {
 pkg-config --print-errors --exists cairo-fc cairo-ft cairo-png cairo-pdf freetype2 fontconfig harfbuzz icu-uc
 # The invoice suite asserts on extracted text, so this build carries the text clusters patch
 # like the release builds. A tree patched with another version of it is unpacked afresh.
-text_patch="$root/tools/patches/plutobook-0.20.0-text-clusters.patch"
+text_patch="$root/tools/patches/plutobook-0.21.0-text-clusters.patch"
 text_stamp="$build/source/.patched-text-clusters-$(sha256sum "$text_patch" | cut -c1-16)"
 if compgen -G "$build/source/.patched-text-clusters-*" > /dev/null && [[ ! -f $text_stamp ]]; then
   rm -rf "$build/source"
 fi
-unpack 8df624e11bd55d8e4f276ebf559335aa29fb926c "$build/source"
+unpack a84dba6b92466a5aaae00ab375753333e8503d4d "$build/source"
 if [[ ! -f $text_stamp ]]; then
   patch -p0 -d "$build/source" < "$text_patch"
   touch "$text_stamp"
@@ -77,7 +77,7 @@ mkdir -p "$licenses/plutobook"
 cp -f "$build/source"/{LICENSE,CREDITS} "$licenses/plutobook/"
 cp -Rf "$build/source/licenses" "$licenses/plutobook/"
 
-cmake_dependency expat expat-2.8.2.tar.xz -DEXPAT_BUILD_TOOLS=OFF -DEXPAT_BUILD_EXAMPLES=OFF \
+cmake_dependency expat expat-2.8.5.tar.xz -DEXPAT_BUILD_TOOLS=OFF -DEXPAT_BUILD_EXAMPLES=OFF \
   -DEXPAT_BUILD_TESTS=OFF -DEXPAT_BUILD_DOCS=OFF
 cmake_dependency libturbojpeg libjpeg-turbo-3.1.4.1.tar.gz -DENABLE_STATIC=OFF \
   -DWITH_TOOLS=OFF -DWITH_TESTS=OFF

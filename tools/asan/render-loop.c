@@ -1,7 +1,7 @@
 // Render one HTML file repeatedly through the PlutoBook C API, without PHP, and report the
 // resident memory growth per render after a warm-up.
 //
-//   engine=.local/plutobook/0.20.0
+//   engine=.local/plutobook/0.21.0
 //   export PKG_CONFIG_PATH=$engine/lib/pkgconfig FONTCONFIG_FILE=$engine/etc/fonts/fonts.conf
 //   cc -O1 -g -o render-loop tools/asan/render-loop.c $(pkg-config --cflags --libs plutobook) \
 //     -Wl,-rpath,$engine/lib

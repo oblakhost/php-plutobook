@@ -5,7 +5,7 @@ zlib
 --FILE--
 <?php
 use PlutoBook\Document;
-// PlutoBook 0.20.0 ranks the css: argument (user origin) above author and inline styles.
+// PlutoBook 0.21.0 ranks the css: argument (user origin) above author and inline styles.
 // Lock that ordering: a renderer upgrade that adopts the CSS spec's user-origin rules must fail here.
 function textFill(string $html, string $css = ''): string {
     $doc = new Document();

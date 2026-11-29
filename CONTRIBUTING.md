@@ -47,7 +47,7 @@ The fixture scripts select a private Fontconfig file for repeatable output.
 The same command renders `tests/fixtures/text/extraction.html` and checks that
 `pdftotext` returns tabular figures, ligatures, localized letters and
 right-to-left text as written. `scripts/build-plutobook` applies
-`tools/patches/plutobook-0.20.0-text-clusters.patch` for that; the release builds
+`tools/patches/plutobook-0.21.0-text-clusters.patch` for that; the release builds
 apply every PlutoBook patch in `tools/patches`.
 
 Build prerequisites include Bash, GCC/G++ with C++20, Make, Autoconf, pkg-config,
@@ -151,13 +151,16 @@ The run fails on any LeakSanitizer report. Add a suppression to
 to its library, with a comment naming the reproducer. Tests that cannot run under
 AddressSanitizer skip themselves when `SKIP_ASAN` is set.
 
-Cairo 1.18 leaks PDF font options, and PlutoBook 0.20.0 passes a variation
-string even for fonts with no variation axes. With the upstream Windows
-renderer, the process working set grew by about 19 KiB per invoice over 800
-renders. `tools/asan/render-loop.c` reproduces the native leak independently of
-PHP. The Linux portable modules and the Windows renderer carry both fixes.
+Cairo 1.18 leaks PDF font options on every render, because PlutoBook sets a
+variation string on every font. With PlutoBook 0.20.0's Windows renderer, the
+process working set grew by about 19 KiB per invoice over 800 renders.
+`tools/asan/render-loop.c` reproduces the native leak independently of PHP. The
+fix is merged into Cairo's master branch but not released yet; PlutoBook 0.21.0's
+bundled Cairo carries it, so the Linux portable modules and the Windows renderer
+don't leak. Builds against a system Cairo 1.18.6 or older still do, which is why
+the LeakSanitizer suppression stays.
 [Cairo #1000](https://gitlab.freedesktop.org/cairo/cairo/-/issues/1000)
-· [PlutoBook #84](https://github.com/plutoprint/plutobook/issues/84)
+· [Cairo !688](https://gitlab.freedesktop.org/cairo/cairo/-/merge_requests/688)
 
 Require **at least 85% executable line coverage** for handwritten native binding
 code from the unit suite alone. Integration and end-to-end runs have separate
@@ -165,7 +168,7 @@ processes and reports. Focus on distinct contracts and failures. Add a regressio
 case for a confirmed bug when existing coverage would miss it.
 
 Build the pinned PlutoBook under
-`.local/plutobook/0.20.0/` and run `scripts/unit-coverage 8.2.36`. It creates
+`.local/plutobook/0.21.0/` and run `scripts/unit-coverage 8.2.36`. It creates
 a fresh instrumented extension build, applies the C format and analysis checks,
 runs only the unit PHPTs and writes HTML, JSON and Cobertura XML reports to
 `artifacts/coverage/`. The gate rejects missing execution data, an empty
@@ -206,13 +209,14 @@ EL8 from other glibc systems, so the `el8` modules ship in the EL8 packages only
 `php_plutobook-1.2.0-mpl-sources.tar.xz` holds the source of the MPL-covered code
 in the binaries, as [THIRD_PARTY.md](THIRD_PARTY.md) describes.
 
-Each module contains PlutoBook with the static font variations fix (plutobook#84)
-and the text clusters fix, which keeps the text of ligatures and tabular figures
-in the PDF, Cairo with the font options fix (cairo#1000), pixman, HarfBuzz, FreeType,
-Fontconfig, libpng, zlib, Expat, ICU, libjpeg-turbo and libwebp, built from
-PlutoBook's Meson wraps. `tools/portable/wraps` replaces Cairo's 2024 libpng, zlib
-and pixman wraps with current releases. Versions are in `tools/sources.sha256`.
-With both fixes, resident memory stays flat over the invoice suite's 80 renders.
+Each module contains PlutoBook with the text clusters fix, which keeps the text
+of ligatures and tabular figures in the PDF, Cairo with the font options fix
+(cairo#1000), pixman, HarfBuzz, FreeType with Brotli for WOFF2 fonts, Fontconfig,
+libpng, zlib, Expat, ICU, libjpeg-turbo and libwebp, built from PlutoBook's Meson
+wraps. `tools/portable/wraps` replaces Cairo's 2024 libpng, zlib and pixman wraps
+with current releases and adds WrapDB's Brotli wrap, which PlutoBook's own release
+builds download. Versions are in `tools/sources.sha256`. With the Cairo fix,
+resident memory stays flat over the invoice suite's 80 renders.
 ICU's data shrinks from 31.6 MB to 4.3 MB: PlutoBook needs only the break
 iterators with their dictionaries, emoji properties and locale fallback data
 (`tools/portable/icu-keep.txt`). Text in 25 languages and ten scripts renders the
