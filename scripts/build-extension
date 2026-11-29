@@ -7,9 +7,9 @@ source "$root/scripts/php-env.sh"
 config="$prefix/bin/php-config"
 [[ $("$config" --prefix) == "$prefix" && $("$config" --version) == "$version" ]]
 
-engine="$root/.local/plutobook/0.20.0"
+engine="$root/.local/plutobook/0.21.0"
 export PKG_CONFIG_PATH="$engine/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
-if ! pkg-config --exact-version=0.20.0 plutobook || [[ $(pkg-config --variable=libdir plutobook) != "$engine/lib" ]]; then
+if ! pkg-config --exact-version=0.21.0 plutobook || [[ $(pkg-config --variable=libdir plutobook) != "$engine/lib" ]]; then
   echo "Build the private renderer first: scripts/build-plutobook" >&2
   exit 1
 fi

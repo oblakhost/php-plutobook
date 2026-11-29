@@ -380,21 +380,19 @@ Templates often contain user data, so the extension is strict by default.
 ## Limitations
 
 - **No JavaScript and no CSS Grid.** Both are on
-  [PlutoBook's roadmap](https://github.com/plutoprint/plutobook/blob/v0.20.0/README.md#roadmap).
+  [PlutoBook's roadmap](https://github.com/plutoprint/plutobook/blob/v0.21.0/README.md#roadmap).
 - **One page size per document.** Only the first page's size and margins are used,
   and `@page :first` is the only page selector that works reliably.
 - **Copying and searching text.** Ligatures, tabular figures and localized letters
   stay copyable and searchable in the ready-made builds. A build against
-  unpatched PlutoBook 0.20.0 loses their text; see
+  unpatched PlutoBook 0.21.0 loses their text; see
   [Limitations](https://php.plutobook.dev/limitations#copying-and-searching-text)
   for that and a few reader quirks.
-- **Memory with older system libraries.** Cairo 1.18 and PlutoBook 0.20.0 leak
-  memory on every render
-  ([Cairo #1000](https://gitlab.freedesktop.org/cairo/cairo/-/issues/1000),
-  [PlutoBook #84](https://github.com/plutoprint/plutobook/issues/84)), about
-  19 KiB per invoice. The ready-made Linux and Windows builds include the fixes. If
-  you compiled against unpatched system libraries, restart FPM workers regularly
-  with `pm.max_requests`.
+- **Memory with older system libraries.** Cairo 1.18.6 and older leak memory on
+  every render ([Cairo #1000](https://gitlab.freedesktop.org/cairo/cairo/-/issues/1000)),
+  about 19 KiB per invoice. PlutoBook 0.21.0's own copy of Cairo and the ready-made
+  Linux and Windows builds have the fix. If you built PlutoBook against your
+  system's Cairo, restart FPM workers regularly with `pm.max_requests`.
 
 ## Contributing
 

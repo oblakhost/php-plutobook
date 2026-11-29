@@ -10,8 +10,13 @@ if [[ ! -f /work/.prepared ]]; then
   mkdir -p /work/meson "$src"
   tar -xf "$cache/$2" --strip-components=1 -C /work/meson
   tar -xf "$cache/$1" --strip-components=1 -C "$src"
-  patch -d "$src" -p0 < /src/tools/patches/plutobook-0.20.0-static-font-variations.patch
-  patch -d "$src" -p0 < /src/tools/patches/plutobook-0.20.0-text-clusters.patch
+  patch -d "$src" -p0 < /src/tools/patches/plutobook-0.21.0-text-clusters.patch
+  # The renderer embeds the trimmed ICU data from icu-data.o below. PlutoBook also links
+  # ICU's own data library when ICU comes from its wrap, which would be the full 31.6 MB,
+  # and under MinGW the wrap passes genccode a --skip-dll-export option it rejects.
+  icu_data="plutobook_deps += dependency('icu-data').as_link_whole()"
+  grep -qF "$icu_data" "$src/meson.build" || { echo "PlutoBook no longer links icu-data" >&2; exit 1; }
+  sed -i "s/$icu_data/plutobook_deps += []/" "$src/meson.build"
   cp -f /src/tools/portable/wraps/*.wrap "$src/subprojects/"
   cp -f /src/tools/patches/fontconfig-2.18.3-*.patch "$src/subprojects/packagefiles/"
   mkdir -p "$src/subprojects/packagecache"
@@ -40,16 +45,21 @@ ASM
 fi
 if [[ ! -f "$obj/build.ninja" ]]; then
   static=()
-  for component in cairo expat fontconfig freetype2 harfbuzz icu libjpeg-turbo libpng libwebp pixman zlib; do
+  for component in cairo expat fontconfig freetype2 google-brotli harfbuzz icu libjpeg-turbo libpng libwebp \
+    pixman zlib; do
     static+=("-D$component:default_library=static")
   done
+  # Brotli decodes WOFF2 fonts in FreeType. PlutoBook accepts format("woff2") sources only
+  # when FT_CONFIG_OPTION_USE_BROTLI is defined, but FreeType's Meson dependency keeps the
+  # ftoption.h it generates to itself, so PlutoBook gets the define here.
   python3 "$meson" setup "$obj" "$src" --cross-file=/src/tools/windows-renderer/x86_64-windows.ini \
     --buildtype=release --default-library=shared --prefer-static --wrap-mode=nodownload \
-    --force-fallback-for=cairo,pixman-1,libpng,zlib,freetype2,fontconfig,harfbuzz,expat,icu,libturbojpeg,libwebp \
-    "${static[@]}" -Dcpp_args='-DCAIRO_WIN32_STATIC_BUILD -DU_STATIC_IMPLEMENTATION' \
+    --force-fallback-for=cairo,pixman-1,libpng,zlib,freetype2,fontconfig,harfbuzz,expat,icu,libturbojpeg,libwebp,libbrotlidec \
+    "${static[@]}" \
+    -Dcpp_args='-DCAIRO_WIN32_STATIC_BUILD -DU_STATIC_IMPLEMENTATION -DFT_CONFIG_OPTION_USE_BROTLI' \
     -Dcpp_link_args='-static -static-libgcc -static-libstdc++ -Wl,--no-insert-timestamp /work/icu-data.o' \
     -Dcurl=disabled -Dturbojpeg=enabled -Dwebp=enabled -Dtools=disabled -Dexamples=disabled -Dtests=disabled \
-    -Dfontconfig:cache-build=disabled -Dfontconfig:nls=disabled -Dfreetype2:brotli=disabled \
+    -Dfontconfig:cache-build=disabled -Dfontconfig:nls=disabled -Dfreetype2:brotli=enabled \
     -Dfreetype2:bzip2=disabled -Dpixman:openmp=disabled
 fi
 ninja -C "$obj" -j "${JOBS:-4}" libplutobook-0.dll

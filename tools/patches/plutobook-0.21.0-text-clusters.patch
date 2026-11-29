@@ -11,7 +11,7 @@
  #include <unicode/uscript.h>
  #include <hb-cplusplus.hh>
  #include <cairo-ft.h>
-@@ -470,6 +472,52 @@
+@@ -472,6 +474,52 @@
      return width;
  }
  
@@ -64,7 +64,7 @@
  float TextShapeView::draw(GraphicsContext& context, const Point& origin, float expansion, bool stroke) const
  {
      if(m_startOffset == m_endOffset)
-@@ -478,10 +526,19 @@
+@@ -480,10 +528,19 @@
      auto direction = m_shape->direction();
      auto offset = origin;
      const auto& text = m_shape->text();
@@ -84,7 +84,7 @@
          for(uint32_t glyphIndex = 0; glyphIndex < glyphs.size(); ++glyphIndex) {
              const auto& glyph = glyphs[glyphIndex];
              auto characterIndex = glyph.characterIndex + run->offset();
-@@ -498,6 +555,14 @@
+@@ -500,6 +557,14 @@
                      glyphBuffer[numGlyphs].x = offset.x + glyph.xOffset;
                      glyphBuffer[numGlyphs].y = offset.y + glyph.yOffset;
                      numGlyphs++;
@@ -99,7 +99,7 @@
                  }
  
                  offset.x += glyph.advance;
-@@ -511,6 +576,20 @@
+@@ -513,6 +578,20 @@
          if(stroke) {
              cairo_glyph_path(canvas, glyphBuffer, numGlyphs);
              cairo_stroke(canvas);

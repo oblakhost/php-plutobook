@@ -3,7 +3,7 @@
 ## No JavaScript and no CSS Grid
 
 Both are on
-[PlutoBook's roadmap](https://github.com/plutoprint/plutobook/blob/v0.20.0/README.md#roadmap).
+[PlutoBook's roadmap](https://github.com/plutoprint/plutobook/blob/v0.21.0/README.md#roadmap).
 
 ## No CSS gradients or layered backgrounds
 
@@ -28,10 +28,10 @@ Text in the PDF can be selected, copied and searched, including ligatures such a
 "ffi", tabular figures (`font-variant-numeric: tabular-nums`) and letters a font
 draws differently for a language. A few cases remain:
 
-- **Builds from source.** PlutoBook 0.20.0 itself loses the text of such glyphs: a
+- **Builds from source.** PlutoBook 0.21.0 itself loses the text of such glyphs: a
   PDF looks right, but "office" copies as "o?ce" and tabular digits as "?". The
   ready-made Linux and Windows builds include the fix. If you compile PlutoBook
-  yourself, apply `tools/patches/plutobook-0.20.0-text-clusters.patch`; see
+  yourself, apply `tools/patches/plutobook-0.21.0-text-clusters.patch`; see
   [Building from source](install/from-source.md). Without it, set
   `font-variant-ligatures: none` and avoid tabular figures where the text matters.
 - **Readers that ignore ActualText.** When a font has its own character for a
@@ -50,9 +50,10 @@ draws differently for a language. A few cases remain:
 
 ## Memory with older system libraries
 
-Cairo 1.18 and PlutoBook 0.20.0 leak memory on every render
-([Cairo #1000](https://gitlab.freedesktop.org/cairo/cairo/-/issues/1000),
-[PlutoBook #84](https://github.com/plutoprint/plutobook/issues/84)), about
-19 KiB per invoice. The ready-made Linux and Windows builds include the fixes. If
-you compiled against unpatched system libraries, restart FPM workers regularly
-with `pm.max_requests`. See [Building from source](install/from-source.md).
+Cairo 1.18.6 and older leak memory on every render
+([Cairo #1000](https://gitlab.freedesktop.org/cairo/cairo/-/issues/1000)), about
+19 KiB per invoice. The fix is merged into Cairo but not yet in a release.
+PlutoBook 0.21.0's own copy of Cairo carries it, and so do the ready-made Linux
+and Windows builds. If you built PlutoBook against your system's Cairo, restart
+FPM workers regularly with `pm.max_requests` until your distribution ships a
+fixed Cairo. See [Building from source](install/from-source.md).

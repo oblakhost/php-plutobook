@@ -5,12 +5,12 @@ The binding links to PlutoBook as a separate shared library through its public C
 
 ## PlutoBook
 
-PlutoBook v0.20.0, commit `8df624e11bd55d8e4f276ebf559335aa29fb926c`,
+PlutoBook v0.21.0, commit `a84dba6b92466a5aaae00ab375753333e8503d4d`,
 is licensed under MPL-2.0. The checkout downloads its source into a private cache.
 The PIE source package contains the binding and expects a separately installed
 PlutoBook library. Its Apache-2.0 license applies to the project's own files.
-[Exact upstream source](https://github.com/plutoprint/plutobook/tree/8df624e11bd55d8e4f276ebf559335aa29fb926c)
-· [Upstream license](https://github.com/plutoprint/plutobook/blob/8df624e11bd55d8e4f276ebf559335aa29fb926c/LICENSE)
+[Exact upstream source](https://github.com/plutoprint/plutobook/tree/a84dba6b92466a5aaae00ab375753333e8503d4d)
+· [Upstream license](https://github.com/plutoprint/plutobook/blob/a84dba6b92466a5aaae00ab375753333e8503d4d/LICENSE)
 
 If a release bundles the engine, include its license, copyright notices,
 `CREDITS`, and the relevant third-party notices. For an engine binary, tell
@@ -19,7 +19,7 @@ any modifications shipped. Retain upstream notices in any copied or modified
 MPL-covered files and make those files available under MPL-2.0. Keep new
 Apache-licensed binding code in separate files. Check the licenses of the
 libraries and fonts actually included in a binary distribution.
-[Upstream credits](https://github.com/plutoprint/plutobook/blob/v0.20.0/CREDITS)
+[Upstream credits](https://github.com/plutoprint/plutobook/blob/v0.21.0/CREDITS)
 · [MPL 2.0, sections 3.1–3.4](https://www.mozilla.org/en-US/MPL/2.0/)
 · [Mozilla's guidance for distributors](https://www.mozilla.org/en-US/MPL/2.0/FAQ/)
 
@@ -42,15 +42,16 @@ of a deb and `/usr/share/licenses/php-plutobook/bundled/` of an rpm.
 
 | Component | Version | License | Changes |
 | --- | --- | --- | --- |
-| PlutoBook | 0.20.0 | MPL-2.0 | `tools/patches/plutobook-0.20.0-static-font-variations.patch`, `tools/patches/plutobook-0.20.0-text-clusters.patch` |
+| PlutoBook | 0.21.0 | MPL-2.0 | `tools/patches/plutobook-0.21.0-text-clusters.patch` |
 | Cairo | 1.18.4 | MPL-1.1, chosen from LGPL-2.1 or MPL-1.1 | PlutoBook's `subprojects/packagefiles/cairo-fix-font-options-leaks.patch` |
 | pixman | 0.46.4 | MIT | |
 | HarfBuzz | 13.0.1 | MIT | |
-| FreeType | 2.14.3 | FreeType License, chosen from it or GPL-2.0 | |
+| FreeType | 2.15.0 | FreeType License, chosen from it or GPL-2.0 | |
 | Fontconfig | 2.18.3 | MIT | `tools/patches/fontconfig-2.18.3-quiet-cache-dirs.patch`, `tools/patches/fontconfig-2.18.3-keep-other-cache-versions.patch` |
 | libpng | 1.6.59 | libpng License 2 | |
 | zlib | 1.3.2 | zlib | |
-| Expat | 2.8.2 | MIT | |
+| Expat | 2.8.5 | MIT | |
+| Brotli (decoder, for WOFF2 fonts) | 1.1.0 | MIT | |
 | ICU | 78.2 | Unicode License 3 | Data reduced to `tools/portable/icu-keep.txt` |
 | libjpeg-turbo | 3.1.4.1 | IJG, BSD-3-Clause and zlib | |
 | libwebp | 1.6.0 | BSD-3-Clause, with its patent grant | |
@@ -73,7 +74,7 @@ versions; the binding's own files stay Apache-2.0.
 
 ## Windows x64 ZIPs
 
-The PIE release ZIP contains the PHP extension, the separate PlutoBook 0.20.0
+The PIE release ZIP contains the PHP extension, the separate PlutoBook 0.21.0
 renderer DLL and two DejaVu Sans 2.37 fonts (regular and bold). The extension
 statically links libcurl 8.23.0 under the curl license and zlib 1.3.2 under the
 zlib license. Windows supplies Schannel for TLS. The fonts ship with their
@@ -81,14 +82,14 @@ DejaVu and Bitstream Vera notices and author credits under `licenses/dejavu/`.
 The libcurl and zlib notices are under `licenses/libcurl/` and `licenses/zlib/`.
 
 The release renderer is built from the pinned PlutoBook source with its Cairo
-font-options patch and our static-font-variations and text-clusters patches. The ZIP includes the
+font-options patch and our text-clusters patch. The ZIP includes the
 renderer and dependency notices under `licenses/renderer/` and the applied
 patches under `patches/renderer/`. The corresponding
 MPL-covered source is in the release's `php_plutobook-VERSION-mpl-sources.tar.xz`.
 
 The private Windows development ZIP includes the same renderer, the checkout's
 source-built PHP CLI and OpenSSL extension, OpenSSL 3.5.9 (Apache-2.0),
-libcurl 8.23.0 and zlib 1.3.2. The upstream prebuilt PlutoBook 0.20.0 Windows
+libcurl 8.23.0 and zlib 1.3.2. The upstream prebuilt PlutoBook 0.21.0 Windows
 archive supplies the C header used by the build. PHP's
 redistribution notices and the OpenSSL license are included under `licenses/`.
 Each ZIP carries the source URLs and SHA-256 pins in `sources.sha256` and
