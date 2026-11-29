@@ -1,0 +1,6 @@
+# wkhtmltopdf 0.12.6.1, its last release, from the RPM that bench/compare/setup verified.
+FROM docker.io/library/almalinux:9
+COPY wkhtmltox.rpm /tmp/wkhtmltox.rpm
+RUN dnf -y install /tmp/wkhtmltox.rpm && dnf clean all && rm /tmp/wkhtmltox.rpm && fc-cache -f
+# Any user can run it; Fontconfig keeps its per-user cache here instead of rescanning fonts on each PDF.
+ENV HOME=/tmp

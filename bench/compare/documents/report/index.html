@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <title>Monthly Operations Report, October 2026 – Tidewater Cloud</title>
+  <link rel="stylesheet" href="/fonts/inter.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="9" fill="#12324a"/>
+        <path d="M6 17c4.5 0 4.5-4 9-4s4.5 4 9 4 4.5-4 9-4" fill="none" stroke="#5fc4c0" stroke-width="3" stroke-linecap="round"/>
+        <path d="M6 25c4.5 0 4.5-4 9-4s4.5 4 9 4 4.5-4 9-4" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+        <path d="M6 33c4.5 0 4.5-4 9-4s4.5 4 9 4 4.5-4 9-4" fill="none" stroke="#5fc4c0" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+      </svg>
+      <div>
+        <p class="brand-name">Tidewater Cloud</p>
+        <p class="brand-line">Managed hosting · Amsterdam · Frankfurt · London</p>
+      </div>
+    </div>
+    <p class="doc-ref">Report TW-OPS-40217-2610<br>Issued 4 November 2026</p>
+  </header>
+
+  <section class="title-block">
+    <p class="eyebrow">Monthly operations report</p>
+    <h1>October 2026</h1>
+    <p class="lede">Service performance, incidents, support and charges for the managed hosting platform
+      of <strong>Marlowe &amp; Finch Retail Ltd.</strong></p>
+    <dl class="meta">
+      <div><dt>Account</dt><dd>TW-40217</dd></div>
+      <div><dt>Period</dt><dd>1–31 October 2026, UTC</dd></div>
+      <div><dt>Servers</dt><dd>72 in 3 regions</dd></div>
+      <div><dt>Service manager</dt><dd>Ingrid Vos</dd></div>
+    </dl>
+  </section>
+
+  <section class="kpis" aria-label="Key figures">
+    <div class="kpi good">
+      <p class="kpi-label">Availability</p>
+      <p class="kpi-value">99.986<small>%</small></p>
+      <p class="kpi-note">Target 99.95%, met</p>
+    </div>
+    <div class="kpi warn">
+      <p class="kpi-label">Incidents</p>
+      <p class="kpi-value">3</p>
+      <p class="kpi-note">1 SEV-2, 2 SEV-3</p>
+    </div>
+    <div class="kpi good">
+      <p class="kpi-label">First response</p>
+      <p class="kpi-value">11<small>min</small></p>
+      <p class="kpi-note">Mean, all in target</p>
+    </div>
+    <div class="kpi">
+      <p class="kpi-label">p95 latency</p>
+      <p class="kpi-value">191<small>ms</small></p>
+      <p class="kpi-note">AMS-2, target 400 ms</p>
+    </div>
+    <div class="kpi">
+      <p class="kpi-label">Charges</p>
+      <p class="kpi-value"><small class="pre">€</small>12,986</p>
+      <p class="kpi-note">+2.4% on September</p>
+    </div>
+  </section>
+
+  <section class="summary">
+    <h2>Executive summary</h2>
+    <div class="columns">
+      <p>October was a stable month for your platform. Across all 72 servers, availability was
+        <strong>99.986%</strong>, above the 99.95% commitment in your service agreement, and
+        storefront response times stayed inside the 400&nbsp;ms objective in every region on every day
+        except 7&nbsp;October in Amsterdam.</p>
+      <p>Three incidents affected your servers. The most significant, INC-2026-1041 on 7&nbsp;October,
+        stalled disk I/O on six servers in AMS-2 for 38&nbsp;minutes after a storage controller failover
+        did not complete cleanly. Checkout stayed available throughout, but product search returned
+        errors for most of that time. Because those six servers fell below 99.95% for the month, a
+        service credit of <strong>€195.20</strong> is applied to this invoice.</p>
+      <p>The other two incidents were short: packet loss at an upstream carrier cut off fourteen
+        Frankfurt servers for 9&nbsp;minutes, and a kernel patch in London ran 21&nbsp;minutes past
+        its maintenance window. Four single-server events added another 25 server-minutes of downtime.</p>
+      <p>Our engineers handled <strong>47 tickets</strong>, up from 39 in September, most of them
+        service requests ahead of your autumn sale. Every ticket received a first response within its
+        target, and the mean first response time was 11&nbsp;minutes.</p>
+      <p>October charges come to <strong>€12,985.90</strong> excluding VAT, 2.4% more than
+        September. The four application servers added in Frankfurt on 1&nbsp;October account for
+        €448.00 of the increase; the service credit offsets part of the rest.</p>
+      <p>In November we will move your Amsterdam volumes to the new SC-5 storage cluster, which removes
+        the controller design behind INC-2026-1041. The migration needs no downtime; the schedule is in
+        section&nbsp;5.</p>
+      <p class="signoff">Ingrid Vos<span>Service delivery manager, Tidewater Cloud</span></p>
+    </div>
+  </section>
+
+  <section class="numbered">
+    <h2>Availability</h2>
+    <p class="intro">Availability is measured per server, minute by minute, from health checks run in all
+      three regions. Over October&rsquo;s 3,214,080 server-minutes your servers were unavailable
+      for 463, all of it accounted for by the incidents and events listed below.</p>
+
+    <table class="data regions">
+      <thead>
+        <tr>
+          <th scope="col">Region</th>
+          <th scope="col" class="n">Servers</th>
+          <th scope="col" class="n">Server-minutes</th>
+          <th scope="col" class="n">Downtime, min</th>
+          <th scope="col" class="n">Availability</th>
+          <th scope="col" class="n">p95 response</th>
+          <th scope="col">Recorded</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">AMS-2 Amsterdam</th><td class="n">44</td><td class="n">1,964,160</td><td class="n">246</td><td class="n">99.987%</td><td class="n">191 ms</td><td>1 incident, 2 events</td></tr>
+        <tr><th scope="row">FRA-1 Frankfurt</th><td class="n">20</td><td class="n">892,800</td><td class="n">129</td><td class="n">99.986%</td><td class="n">203 ms</td><td>1 incident, 1 event</td></tr>
+        <tr><th scope="row">LON-1 London</th><td class="n">8</td><td class="n">357,120</td><td class="n">88</td><td class="n">99.975%</td><td class="n">220 ms</td><td>1 incident, 1 event</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row">All regions</th><td class="n">72</td><td class="n">3,214,080</td><td class="n">463</td><td class="n">99.986%</td><td class="n">–</td><td>3 incidents, 4 events</td></tr>
+      </tfoot>
+    </table>
+
+    <h3>Incidents and single-server events</h3>
+    <table class="data incidents">
+      <thead>
+        <tr>
+          <th scope="col">Reference</th>
+          <th scope="col">Start, UTC</th>
+          <th scope="col">What happened</th>
+          <th scope="col" class="n">Servers</th>
+          <th scope="col" class="n">Minutes</th>
+          <th scope="col" class="n">Server-min</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="incident">
+          <td><span class="sev sev2">SEV-2</span> INC-2026-1041</td>
+          <td>7 Oct, 14:12<span class="where">AMS-2</span></td>
+          <td>Storage controller failover on block cluster SC-3 stalled I/O for six servers until the
+            controller pair was restarted. Search unavailable; checkout unaffected.</td>
+          <td class="n">6</td><td class="n">38</td><td class="n">228</td>
+        </tr>
+        <tr class="incident">
+          <td><span class="sev sev3">SEV-3</span> INC-2026-1058</td>
+          <td>15 Oct, 03:41<span class="where">FRA-1</span></td>
+          <td>Packet loss at upstream carrier; traffic moved to the second carrier once the edge routers
+            withdrew the affected routes.</td>
+          <td class="n">14</td><td class="n">9</td><td class="n">126</td>
+        </tr>
+        <tr class="incident">
+          <td><span class="sev sev3">SEV-3</span> INC-2026-1073</td>
+          <td>23 Oct, 01:00<span class="where">LON-1</span></td>
+          <td>Kernel patch reboots overran the 23:00–01:00 maintenance window after a slow file system
+            check on two web servers.</td>
+          <td class="n">4</td><td class="n">21</td><td class="n">84</td>
+        </tr>
+        <tr>
+          <td><span class="sev evt">EVT</span> EVT-2026-0412</td>
+          <td>3 Oct, 09:27<span class="where">AMS-2</span></td>
+          <td>Hypervisor fault; ams2-worker-04 restarted on a new host.</td>
+          <td class="n">1</td><td class="n">6</td><td class="n">6</td>
+        </tr>
+        <tr>
+          <td><span class="sev evt">EVT</span> EVT-2026-0437</td>
+          <td>11 Oct, 16:05<span class="where">LON-1</span></td>
+          <td>lon1-ci-02 ran out of memory during a build and was restarted.</td>
+          <td class="n">1</td><td class="n">4</td><td class="n">4</td>
+        </tr>
+        <tr>
+          <td><span class="sev evt">EVT</span> EVT-2026-0455</td>
+          <td>19 Oct, 22:48<span class="where">AMS-2</span></td>
+          <td>Corrected memory errors on the host of ams2-app-07; live migration failed, so it was moved
+            cold.</td>
+          <td class="n">1</td><td class="n">12</td><td class="n">12</td>
+        </tr>
+        <tr>
+          <td><span class="sev evt">EVT</span> EVT-2026-0481</td>
+          <td>28 Oct, 05:13<span class="where">FRA-1</span></td>
+          <td>Kernel watchdog restarted the host of fra1-cache-01; Redis failed over to its replica.</td>
+          <td class="n">1</td><td class="n">3</td><td class="n">3</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row" colspan="3">Total downtime</th><td class="n"></td><td class="n"></td><td class="n">463</td></tr>
+      </tfoot>
+    </table>
+
+    <aside class="callout credit">
+      <h4>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="4.6" r="1" fill="currentColor"/></svg>
+        Service credit applied: €195.20
+      </h4>
+      <p>Your agreement guarantees 99.95% availability per server. The six servers hit by INC-2026-1041
+        ended the month at 99.915%, so each earns a credit of 10% of its monthly fee. The credit appears
+        as a separate line on invoice TW-INV-2026-10-40217 and in the cost table in section&nbsp;4. You
+        don&rsquo;t need to claim it. Our root cause analysis for INC-2026-1041 was sent to your
+        technical contacts on 12&nbsp;October.</p>
+    </aside>
+  </section>
+
+  <section class="numbered">
+    <h2>Performance</h2>
+    <p class="intro">Our probes request your storefront home page, a category page and a product page once a
+      minute from inside each region. The daily figure is the 95th percentile of that day&rsquo;s
+      samples; the monthly figure is the mean of the daily values: 191&nbsp;ms in Amsterdam,
+      203&nbsp;ms in Frankfurt and 220&nbsp;ms in London.</p>
+    <figure class="wide">
+      <svg class="chart" viewBox="0 0 696 252" role="img" aria-labelledby="fig1-title">
+        <title id="fig1-title">Daily storefront p95 response time in October 2026 for AMS-2, FRA-1 and LON-1, with a 400 ms objective</title>
+        <g class="weekend">
+          <rect x="72.1" y="46" width="42.8" height="170"/>
+          <rect x="221.9" y="46" width="42.8" height="170"/>
+          <rect x="371.7" y="46" width="42.8" height="170"/>
+          <rect x="521.5" y="46" width="42.8" height="170"/>
+          <rect x="671.3" y="46" width="10.7" height="170"/>
+        </g>
+        <rect class="sale" x="649.9" y="46" width="32.1" height="170"/>
+        <text class="note" x="680" y="58" text-anchor="end">Autumn sale</text>
+        <g class="grid">
+          <line x1="40" y1="216.0" x2="682" y2="216.0"/>
+          <line x1="40" y1="167.4" x2="682" y2="167.4"/>
+          <line x1="40" y1="118.9" x2="682" y2="118.9"/>
+          <line x1="40" y1="70.3" x2="682" y2="70.3"/>
+        </g>
+        <g class="tick y">
+          <text x="34" y="220.0">100</text>
+          <text x="34" y="171.4">200</text>
+          <text x="34" y="122.9">300</text>
+          <text x="34" y="74.3">400</text>
+        </g>
+        <text class="unit" x="0" y="34">ms</text>
+        <line class="slo" x1="40" y1="70.3" x2="682" y2="70.3"/>
+        <line class="axis" x1="40" y1="216" x2="682" y2="216"/>
+        <g class="tick x">
+          <line x1="40.0" y1="216" x2="40.0" y2="220"/>
+          <text x="36.0" y="233" text-anchor="start">1 Oct</text>
+          <line x1="125.6" y1="216" x2="125.6" y2="220"/>
+          <text x="125.6" y="233" text-anchor="middle">5</text>
+          <line x1="232.6" y1="216" x2="232.6" y2="220"/>
+          <text x="232.6" y="233" text-anchor="middle">10</text>
+          <line x1="339.6" y1="216" x2="339.6" y2="220"/>
+          <text x="339.6" y="233" text-anchor="middle">15</text>
+          <line x1="446.6" y1="216" x2="446.6" y2="220"/>
+          <text x="446.6" y="233" text-anchor="middle">20</text>
+          <line x1="553.6" y1="216" x2="553.6" y2="220"/>
+          <text x="553.6" y="233" text-anchor="middle">25</text>
+          <line x1="682.0" y1="216" x2="682.0" y2="220"/>
+          <text x="686.0" y="233" text-anchor="end">31 Oct</text>
+        </g>
+        <polyline class="series s3" points="40.0,163.5 61.4,158.2 82.8,157.7 104.2,155.8 125.6,158.2 147.0,161.6 168.4,161.1 189.8,160.6 211.2,162.6 232.6,155.8 254.0,153.3 275.4,162.1 296.8,158.7 318.2,158.7 339.6,158.2 361.0,163.1 382.4,155.8 403.8,158.7 425.2,164.0 446.6,163.1 468.0,159.7 489.4,161.6 510.8,151.9 532.2,151.9 553.6,156.7 575.0,159.2 596.4,160.1 617.8,163.5 639.2,155.3 660.6,143.1 682.0,135.4"/>
+        <polyline class="series s2" points="40.0,167.4 61.4,171.8 82.8,162.6 104.2,162.6 125.6,169.4 147.0,173.7 168.4,174.2 189.8,168.9 211.2,166.9 232.6,162.1 254.0,159.7 275.4,171.3 296.8,173.7 318.2,168.4 339.6,140.7 361.0,173.7 382.4,160.1 403.8,163.5 425.2,170.3 446.6,169.4 468.0,172.3 489.4,174.2 510.8,173.3 532.2,163.5 553.6,160.1 575.0,169.9 596.4,172.8 617.8,168.4 639.2,165.0 660.6,153.3 682.0,149.0"/>
+        <polyline class="series s1" points="40.0,181.5 61.4,181.0 82.8,171.8 104.2,168.4 125.6,182.0 147.0,178.6 168.4,57.2 189.8,181.0 211.2,181.0 232.6,174.2 254.0,174.2 275.4,177.6 296.8,176.2 318.2,176.7 339.6,180.5 361.0,175.2 382.4,173.7 403.8,168.9 425.2,175.7 446.6,180.1 468.0,178.1 489.4,181.0 510.8,181.5 532.2,169.9 553.6,168.9 575.0,182.5 596.4,182.5 617.8,178.1 639.2,169.9 660.6,163.5 682.0,158.2"/>
+        <circle class="dot s1" cx="168.4" cy="57.2" r="4"/>
+        <text class="note" x="177.4" y="61.2">427 ms, INC-2026-1041</text>
+        <circle class="dot s2" cx="339.6" cy="140.7" r="4"/>
+        <text class="note" x="339.6" y="130.7" text-anchor="middle">255 ms, INC-2026-1058</text>
+        <g class="legend">
+          <line class="series s1" x1="40" y1="10" x2="58" y2="10"/>
+          <text x="64" y="14">AMS-2 Amsterdam</text>
+          <line class="series s2" x1="168" y1="10" x2="186" y2="10"/>
+          <text x="192" y="14">FRA-1 Frankfurt</text>
+          <line class="series s3" x1="296" y1="10" x2="314" y2="10"/>
+          <text x="320" y="14">LON-1 London</text>
+          <line class="slo" x1="424" y1="10" x2="442" y2="10"/>
+          <text x="448" y="14">Objective, 400 ms</text>
+          <rect class="weekend" x="552" y="4" width="12" height="12"/>
+          <text x="570" y="14">Weekend</text>
+        </g>
+      </svg>
+      <figcaption>Storefront p95 response time per day, by region. Weekends run about 15&nbsp;ms slower
+        under heavier traffic. The 7&nbsp;October peak of 427&nbsp;ms came from search requests
+        timing out during INC-2026-1041; the sale on 30–31&nbsp;October added 30–40&nbsp;ms in every
+        region.</figcaption>
+    </figure>
+  </section>
+
+  <section class="numbered">
+    <h2>Support</h2>
+    <div class="split">
+      <figure class="tickets">
+        <svg class="chart" viewBox="0 0 384 236" role="img" aria-labelledby="fig2-title">
+          <title id="fig2-title">Support tickets opened per week in October 2026, stacked by category</title>
+          <g class="grid">
+            <line x1="30" y1="167.5" x2="376" y2="167.5"/>
+            <line x1="30" y1="131.0" x2="376" y2="131.0"/>
+            <line x1="30" y1="94.5" x2="376" y2="94.5"/>
+            <line x1="30" y1="58.0" x2="376" y2="58.0"/>
+          </g>
+          <g class="tick y">
+            <text x="24" y="208.0">0</text>
+            <text x="24" y="171.5">4</text>
+            <text x="24" y="135.0">8</text>
+            <text x="24" y="98.5">12</text>
+            <text x="24" y="62.0">16</text>
+          </g>
+          <g class="bar">
+            <rect class="s1" x="49.6" y="167.5" width="30" height="36.5"/>
+            <rect class="s2" x="49.6" y="158.4" width="30" height="7.1"/>
+            <path class="s3" d="M49.6,156.4 V144.1 Q49.6,140.1 53.6,140.1 H75.6 Q79.6,140.1 79.6,144.1 V156.4 Z"/>
+            <text class="value" x="64.6" y="134.1">7</text>
+          </g>
+          <g class="bar">
+            <rect class="s1" x="118.8" y="149.2" width="30" height="54.8"/>
+            <rect class="s2" x="118.8" y="103.6" width="30" height="43.6"/>
+            <path class="s3" d="M118.8,101.6 V80.2 Q118.8,76.2 122.8,76.2 H144.8 Q148.8,76.2 148.8,80.2 V101.6 Z"/>
+            <text class="value" x="133.8" y="70.2">14</text>
+          </g>
+          <g class="bar">
+            <rect class="s1" x="188.0" y="158.4" width="30" height="45.6"/>
+            <rect class="s2" x="188.0" y="131.0" width="30" height="25.4"/>
+            <path class="s3" d="M188.0,129.0 V116.8 Q188.0,112.8 192.0,112.8 H214.0 Q218.0,112.8 218.0,116.8 V129.0 Z"/>
+            <text class="value" x="203.0" y="106.8">10</text>
+          </g>
+          <g class="bar">
+            <rect class="s1" x="257.2" y="167.5" width="30" height="36.5"/>
+            <rect class="s2" x="257.2" y="149.2" width="30" height="16.2"/>
+            <path class="s3" d="M257.2,147.2 V125.9 Q257.2,121.9 261.2,121.9 H283.2 Q287.2,121.9 287.2,125.9 V147.2 Z"/>
+            <text class="value" x="272.2" y="115.9">9</text>
+          </g>
+          <g class="bar">
+            <rect class="s1" x="326.4" y="167.5" width="30" height="36.5"/>
+            <rect class="s2" x="326.4" y="158.4" width="30" height="7.1"/>
+            <path class="s3" d="M326.4,156.4 V144.1 Q326.4,140.1 330.4,140.1 H352.4 Q356.4,140.1 356.4,144.1 V156.4 Z"/>
+            <text class="value" x="341.4" y="134.1">7</text>
+          </g>
+          <line class="axis" x1="30" y1="204" x2="376" y2="204"/>
+          <g class="tick x">
+            <text x="64.6" y="221" text-anchor="middle">1–4 Oct</text>
+            <text x="133.8" y="221" text-anchor="middle">5–11 Oct</text>
+            <text x="203.0" y="221" text-anchor="middle">12–18 Oct</text>
+            <text x="272.2" y="221" text-anchor="middle">19–25 Oct</text>
+            <text x="341.4" y="221" text-anchor="middle">26–31 Oct</text>
+          </g>
+          <g class="legend">
+            <rect class="s1" x="30" y="4" width="12" height="12" rx="2"/>
+            <text x="48" y="14">Service request</text>
+            <rect class="s2" x="150" y="4" width="12" height="12" rx="2"/>
+            <text x="168" y="14">Incident-related</text>
+            <rect class="s3" x="268" y="4" width="12" height="12" rx="2"/>
+            <text x="286" y="14">Question</text>
+          </g>
+          <text class="unit" x="0" y="42">Tickets</text>
+        </svg>
+        <figcaption>Tickets opened per week, by category. The first and last columns are part
+          weeks.</figcaption>
+      </figure>
+      <div class="split-text">
+        <p>You opened 47 tickets in October, 8 more than in September. The busiest week was
+          5–11&nbsp;October, when INC-2026-1041 and the run-up to your autumn sale brought 14 tickets.
+          Most service requests were firewall changes, new SFTP users and capacity checks for the
+          sale.</p>
+        <ul class="stats">
+          <li><b>47</b> tickets opened<span>39 in September</span></li>
+          <li><b>11 min</b> mean first response<span>14 min in September</span></li>
+          <li><b>4.8 / 5</b> satisfaction<span>from 21 survey replies</span></li>
+        </ul>
+      </div>
+    </div>
+    <table class="data priority">
+      <thead>
+        <tr>
+          <th scope="col">Priority</th>
+          <th scope="col" class="n">Tickets</th>
+          <th scope="col" class="n">First response target</th>
+          <th scope="col" class="n">Mean first response</th>
+          <th scope="col" class="n">Responses in target</th>
+          <th scope="col" class="n">Median time to resolve</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">P1 Urgent</th><td class="n">4</td><td class="n">15 min</td><td class="n">4 min</td><td class="n">4/4</td><td class="n">1 h 38 min</td></tr>
+        <tr><th scope="row">P2 High</th><td class="n">15</td><td class="n">1 h</td><td class="n">9 min</td><td class="n">15/15</td><td class="n">5 h 10 min</td></tr>
+        <tr><th scope="row">P3 Normal</th><td class="n">28</td><td class="n">4 h</td><td class="n">13 min</td><td class="n">28/28</td><td class="n">1 d 3 h</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row">All priorities</th><td class="n">47</td><td class="n"></td><td class="n">11 min</td><td class="n">47/47</td><td class="n"></td></tr>
+      </tfoot>
+    </table>
+  </section>
+
+  <section class="numbered">
+    <h2>Charges</h2>
+    <div class="split">
+      <div class="split-text">
+        <table class="data costs">
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Basis</th>
+              <th scope="col" class="n">EUR</th>
+            </tr>
+          </thead>
+          <tbody>
+          <tr><th scope="row">Servers, see Appendix A</th><td>72 servers</td><td class="n">10,730.00</td></tr>
+          <tr><th scope="row">Managed load balancers</th><td>4 × €38.00</td><td class="n">152.00</td></tr>
+          <tr><th scope="row">Object storage</th><td>18.40 TB × €9.50</td><td class="n">174.80</td></tr>
+          <tr><th scope="row">Backups and snapshots</th><td>31.60 TB × €11.00</td><td class="n">347.60</td></tr>
+          <tr><th scope="row">Bandwidth above pooled allowance</th><td>3,670 GB × €0.01</td><td class="n">36.70</td></tr>
+          <tr><th scope="row">DDoS protection, Advanced</th><td>flat fee</td><td class="n">290.00</td></tr>
+          <tr><th scope="row">Managed support, Business plan</th><td>flat fee</td><td class="n">1,450.00</td></tr>
+          <tr class="sub"><th scope="row">Subtotal</th><td></td><td class="n">13,181.10</td></tr>
+          <tr class="credit"><th scope="row">Service credit, INC-2026-1041</th><td>10% of 6 servers</td><td class="n">−195.20</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><th scope="row">October total, excluding VAT</th><td></td><td class="n">12,985.90</td></tr>
+          </tfoot>
+        </table>
+        <p class="small">Your pooled bandwidth allowance is 500&nbsp;GB per server, 36&nbsp;TB in
+          total. Servers sent 39.7&nbsp;TB in October, so 3,670&nbsp;GB is billed. September
+          came to €12,676.60.</p>
+      </div>
+      <figure class="costs">
+        <svg class="chart" viewBox="0 0 272 236" role="img" aria-labelledby="fig3-title">
+          <title id="fig3-title">Monthly charges from May to October 2026, in euros excluding VAT</title>
+          <g class="grid">
+            <line x1="40" y1="155.3" x2="266" y2="155.3"/>
+            <line x1="40" y1="106.7" x2="266" y2="106.7"/>
+            <line x1="40" y1="58.0" x2="266" y2="58.0"/>
+          </g>
+          <g class="tick y">
+            <text x="34" y="208.0">0</text>
+            <text x="34" y="159.3">5K</text>
+            <text x="34" y="110.7">10K</text>
+            <text x="34" y="62.0">15K</text>
+          </g>
+          <path class="past" d="M47.8,204.0 V86.9 Q47.8,82.9 51.8,82.9 H65.8 Q69.8,82.9 69.8,86.9 V204.0 Z"/>
+          <text class="value" x="58.8" y="76.9">12.4</text>
+          <path class="past" d="M85.5,204.0 V85.9 Q85.5,81.9 89.5,81.9 H103.5 Q107.5,81.9 107.5,85.9 V204.0 Z"/>
+          <text class="value" x="96.5" y="75.9">12.5</text>
+          <path class="past" d="M123.2,204.0 V86.3 Q123.2,82.3 127.2,82.3 H141.2 Q145.2,82.3 145.2,86.3 V204.0 Z"/>
+          <text class="value" x="134.2" y="76.3">12.5</text>
+          <path class="past" d="M160.8,204.0 V85.2 Q160.8,81.2 164.8,81.2 H178.8 Q182.8,81.2 182.8,85.2 V204.0 Z"/>
+          <text class="value" x="171.8" y="75.2">12.6</text>
+          <path class="past" d="M198.5,204.0 V84.6 Q198.5,80.6 202.5,80.6 H216.5 Q220.5,80.6 220.5,84.6 V204.0 Z"/>
+          <text class="value" x="209.5" y="74.6">12.7</text>
+          <path class="s1" d="M236.2,204.0 V81.6 Q236.2,77.6 240.2,77.6 H254.2 Q258.2,77.6 258.2,81.6 V204.0 Z"/>
+          <text class="value" x="247.2" y="71.6">13.0</text>
+          <line class="axis" x1="40" y1="204" x2="266" y2="204"/>
+          <g class="tick x">
+            <text x="58.8" y="221" text-anchor="middle">May</text>
+            <text x="96.5" y="221" text-anchor="middle">Jun</text>
+            <text x="134.2" y="221" text-anchor="middle">Jul</text>
+            <text x="171.8" y="221" text-anchor="middle">Aug</text>
+            <text x="209.5" y="221" text-anchor="middle">Sep</text>
+            <text x="247.2" y="221" text-anchor="middle">Oct</text>
+          </g>
+          <g class="legend">
+            <rect class="past" x="40" y="4" width="12" height="12" rx="2"/>
+            <text x="58" y="14">May–Sep</text>
+            <rect class="s1" x="130" y="4" width="12" height="12" rx="2"/>
+            <text x="148" y="14">October</text>
+          </g>
+          <text class="unit" x="0" y="42">€ thousand</text>
+        </svg>
+        <figcaption>Monthly charges, May to October 2026, in thousands of euros excluding
+          VAT.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="numbered">
+    <h2>Capacity</h2>
+    <p class="intro">Average use over the month, and the busiest hour of the autumn sale on 30–31&nbsp;October.
+      We flag a group when visitor-facing servers pass 70% CPU at peak, or when a service nears a configured
+      limit. High memory use on PostgreSQL and Redis is expected: both keep their working set in memory.</p>
+    <table class="data capacity">
+      <thead>
+        <tr>
+          <th scope="col">Server group</th>
+          <th scope="col" class="n">Servers</th>
+          <th scope="col" class="n">Average CPU</th>
+          <th scope="col" class="n">Sale peak CPU</th>
+          <th scope="col" class="n">Average memory</th>
+          <th scope="col">Assessment</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Web, AMS-2</th><td class="n">8</td><td class="n">27.8%</td><td class="n">62%</td><td class="n">45.2%</td><td>Enough headroom</td></tr>
+        <tr class="action"><th scope="row">Web, FRA-1</th><td class="n">4</td><td class="n">28.2%</td><td class="n">71%</td><td class="n">46.6%</td><td>Add 2 servers, 24–30 Nov</td></tr>
+        <tr><th scope="row">Web, LON-1</th><td class="n">2</td><td class="n">28.2%</td><td class="n">58%</td><td class="n">42.5%</td><td>Enough headroom</td></tr>
+        <tr><th scope="row">Storefront app</th><td class="n">18</td><td class="n">48.2%</td><td class="n">66%</td><td class="n">64.8%</td><td>Enough headroom</td></tr>
+        <tr><th scope="row">API</th><td class="n">8</td><td class="n">37.4%</td><td class="n">61%</td><td class="n">56.0%</td><td>Enough headroom</td></tr>
+        <tr><th scope="row">Queue workers</th><td class="n">8</td><td class="n">56.4%</td><td class="n">88%</td><td class="n">51.9%</td><td>Backlog cleared in 6 min at peak</td></tr>
+        <tr><th scope="row">PostgreSQL</th><td class="n">7</td><td class="n">33.3%</td><td class="n">63%</td><td class="n">85.8%</td><td>Enough headroom</td></tr>
+        <tr><th scope="row">Redis</th><td class="n">6</td><td class="n">14.9%</td><td class="n">31%</td><td class="n">79.3%</td><td>Enough headroom</td></tr>
+        <tr class="action"><th scope="row">OpenSearch</th><td class="n">3</td><td class="n">39.4%</td><td class="n">58%</td><td class="n">82.4%</td><td>Heap near limit; review in December</td></tr>
+      </tbody>
+    </table>
+
+    <aside class="callout ahead">
+      <h4>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.75" width="13" height="11.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 6.5h13M5 1.25v3M11 1.25v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Planned for November
+      </h4>
+      <ul>
+        <li><strong>10–12 November, 22:00–02:00 UTC.</strong> Live migration of all AMS-2 volumes from
+          SC-3 to SC-5. No downtime expected; write latency may rise to 4&nbsp;ms during each copy.</li>
+        <li><strong>17 November, 23:00–01:00 UTC.</strong> Kernel updates in LON-1. File system checks now
+          run ahead of the window, and reboots are staggered so one web server always stays up.</li>
+        <li><strong>Before Black Friday, 27 November.</strong> We recommend two extra Frankfurt web servers
+          from 24 to 30 November; at October&rsquo;s sale peak FRA-1 web servers averaged 71% CPU.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="appendix">
+    <h2>Appendix A <span>Figures per server</span></h2>
+    <p class="intro">Every server on the account in October. Uptime and downtime use the same measure as
+      section&nbsp;1. CPU and memory are monthly averages of five-minute samples. Cost is the plan price
+      plus attached block volumes at €0.04 per GB. Rows marked
+      <span class="mark-below">below SLA</span> earn a service credit.</p>
+    <table class="data servers">
+      <colgroup>
+        <col class="c-host"><col class="c-role"><col class="c-plan">
+        <col class="c-num"><col class="c-num"><col class="c-num"><col class="c-num">
+        <col class="c-num"><col class="c-cost"><col class="c-ref">
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">Server</th>
+          <th scope="col">Role</th>
+          <th scope="col">Plan</th>
+          <th scope="col" class="n">Uptime %</th>
+          <th scope="col" class="n">Down, min</th>
+          <th scope="col" class="n">CPU %</th>
+          <th scope="col" class="n">Mem %</th>
+          <th scope="col" class="n">Egress, GB</th>
+          <th scope="col" class="n">Cost, €</th>
+          <th scope="col">Events</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group"><th colspan="10" scope="colgroup">AMS-2 Amsterdam<span>44 servers · 99.987% · €6,495.00</span></th></tr>
+        <tr><td>ams2-web-01</td><td>Web, nginx</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">26.0</td><td class="n">48.7</td><td class="n">1,500</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-web-02</td><td>Web, nginx</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">28.7</td><td class="n">40.9</td><td class="n">1,540</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-web-03</td><td>Web, nginx</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">30.2</td><td class="n">39.5</td><td class="n">1,661</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-web-04</td><td>Web, nginx</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">33.3</td><td class="n">48.7</td><td class="n">1,585</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-web-05</td><td>Web, nginx</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">25.5</td><td class="n">39.1</td><td class="n">1,575</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-web-06</td><td>Web, nginx</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">24.4</td><td class="n">51.4</td><td class="n">1,699</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-web-07</td><td>Web, nginx</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">26.7</td><td class="n">46.6</td><td class="n">1,392</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-web-08</td><td>Web, nginx</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">27.5</td><td class="n">46.9</td><td class="n">1,546</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-app-01</td><td>Storefront app</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">47.7</td><td class="n">65.3</td><td class="n">450</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-app-02</td><td>Storefront app</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">49.7</td><td class="n">63.9</td><td class="n">479</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-app-03</td><td>Storefront app</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">42.5</td><td class="n">58.7</td><td class="n">394</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-app-04</td><td>Storefront app</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">44.8</td><td class="n">59.9</td><td class="n">423</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-app-05</td><td>Storefront app</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">49.8</td><td class="n">72.3</td><td class="n">403</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-app-06</td><td>Storefront app</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">47.9</td><td class="n">61.2</td><td class="n">395</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-app-07</td><td>Storefront app</td><td>C8</td><td class="n">99.973</td><td class="n">12</td><td class="n">55.3</td><td class="n">71.7</td><td class="n">535</td><td class="n">112.00</td><td class="ref">EVT-0455</td></tr>
+        <tr><td>ams2-app-08</td><td>Storefront app</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">51.3</td><td class="n">62.0</td><td class="n">495</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-app-09</td><td>Storefront app</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">45.2</td><td class="n">66.9</td><td class="n">396</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-app-10</td><td>Storefront app</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">48.3</td><td class="n">66.6</td><td class="n">553</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-api-01</td><td>API</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">37.3</td><td class="n">58.8</td><td class="n">654</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-api-02</td><td>API</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">38.0</td><td class="n">58.1</td><td class="n">533</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-api-03</td><td>API</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">36.7</td><td class="n">52.1</td><td class="n">580</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-api-04</td><td>API</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">44.7</td><td class="n">59.9</td><td class="n">710</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-api-05</td><td>API</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">30.0</td><td class="n">59.3</td><td class="n">588</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-api-06</td><td>API</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">33.2</td><td class="n">53.3</td><td class="n">693</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-worker-01</td><td>Queue worker</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">56.7</td><td class="n">56.7</td><td class="n">159</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-worker-02</td><td>Queue worker</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">48.8</td><td class="n">49.7</td><td class="n">146</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-worker-03</td><td>Queue worker</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">58.6</td><td class="n">59.1</td><td class="n">138</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-worker-04</td><td>Queue worker</td><td>C4</td><td class="n">99.987</td><td class="n">6</td><td class="n">55.1</td><td class="n">46.9</td><td class="n">92</td><td class="n">58.00</td><td class="ref">EVT-0412</td></tr>
+        <tr><td>ams2-worker-05</td><td>Queue worker</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">66.4</td><td class="n">58.1</td><td class="n">167</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-worker-06</td><td>Queue worker</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">57.6</td><td class="n">47.1</td><td class="n">176</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-db-01</td><td>PostgreSQL primary</td><td>D16</td><td class="n">100.000</td><td class="n">0</td><td class="n">47.6</td><td class="n">86.9</td><td class="n">271</td><td class="n">566.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-db-02</td><td>PostgreSQL replica</td><td>D16</td><td class="n">100.000</td><td class="n">0</td><td class="n">25.1</td><td class="n">88.1</td><td class="n">197</td><td class="n">566.00</td><td class="ref"></td></tr>
+        <tr class="below"><td>ams2-db-03</td><td>PostgreSQL replica</td><td>D16</td><td class="n">99.915</td><td class="n">38</td><td class="n">27.9</td><td class="n">83.7</td><td class="n">279</td><td class="n">566.00</td><td class="ref">INC-1041, credit</td></tr>
+        <tr class="below"><td>ams2-db-04</td><td>PostgreSQL replica</td><td>D16</td><td class="n">99.915</td><td class="n">38</td><td class="n">32.7</td><td class="n">87.6</td><td class="n">245</td><td class="n">566.00</td><td class="ref">INC-1041, credit</td></tr>
+        <tr><td>ams2-cache-01</td><td>Redis</td><td>M8</td><td class="n">100.000</td><td class="n">0</td><td class="n">13.6</td><td class="n">80.1</td><td class="n">128</td><td class="n">214.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-cache-02</td><td>Redis</td><td>M8</td><td class="n">100.000</td><td class="n">0</td><td class="n">17.4</td><td class="n">77.9</td><td class="n">134</td><td class="n">214.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-cache-03</td><td>Redis</td><td>M8</td><td class="n">100.000</td><td class="n">0</td><td class="n">16.9</td><td class="n">76.0</td><td class="n">84</td><td class="n">214.00</td><td class="ref"></td></tr>
+        <tr class="below"><td>ams2-search-01</td><td>OpenSearch</td><td>M8</td><td class="n">99.915</td><td class="n">38</td><td class="n">41.8</td><td class="n">77.5</td><td class="n">181</td><td class="n">254.00</td><td class="ref">INC-1041, credit</td></tr>
+        <tr class="below"><td>ams2-search-02</td><td>OpenSearch</td><td>M8</td><td class="n">99.915</td><td class="n">38</td><td class="n">40.9</td><td class="n">84.0</td><td class="n">144</td><td class="n">254.00</td><td class="ref">INC-1041, credit</td></tr>
+        <tr class="below"><td>ams2-search-03</td><td>OpenSearch</td><td>M8</td><td class="n">99.915</td><td class="n">38</td><td class="n">35.6</td><td class="n">85.5</td><td class="n">132</td><td class="n">254.00</td><td class="ref">INC-1041, credit</td></tr>
+        <tr><td>ams2-queue-01</td><td>RabbitMQ</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">11.8</td><td class="n">44.3</td><td class="n">47</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr class="below"><td>ams2-queue-02</td><td>RabbitMQ</td><td>C4</td><td class="n">99.915</td><td class="n">38</td><td class="n">8.7</td><td class="n">41.3</td><td class="n">68</td><td class="n">58.00</td><td class="ref">INC-1041, credit</td></tr>
+        <tr><td>ams2-mon-01</td><td>Monitoring</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">31.7</td><td class="n">71.1</td><td class="n">71</td><td class="n">78.00</td><td class="ref"></td></tr>
+        <tr><td>ams2-bastion-01</td><td>Bastion</td><td>S2</td><td class="n">100.000</td><td class="n">0</td><td class="n">1.6</td><td class="n">22.9</td><td class="n">4</td><td class="n">29.00</td><td class="ref"></td></tr>
+      </tbody>
+      <tbody>
+        <tr class="group"><th colspan="10" scope="colgroup">FRA-1 Frankfurt<span>20 servers · 99.986% · €2,891.00</span></th></tr>
+        <tr><td>fra1-web-01</td><td>Web, nginx</td><td>C4</td><td class="n">99.980</td><td class="n">9</td><td class="n">23.0</td><td class="n">40.1</td><td class="n">1,407</td><td class="n">58.00</td><td class="ref">INC-1058</td></tr>
+        <tr><td>fra1-web-02</td><td>Web, nginx</td><td>C4</td><td class="n">99.980</td><td class="n">9</td><td class="n">29.2</td><td class="n">47.5</td><td class="n">1,430</td><td class="n">58.00</td><td class="ref">INC-1058</td></tr>
+        <tr><td>fra1-web-03</td><td>Web, nginx</td><td>C4</td><td class="n">99.980</td><td class="n">9</td><td class="n">31.5</td><td class="n">50.4</td><td class="n">1,608</td><td class="n">58.00</td><td class="ref">INC-1058</td></tr>
+        <tr><td>fra1-web-04</td><td>Web, nginx</td><td>C4</td><td class="n">99.980</td><td class="n">9</td><td class="n">29.2</td><td class="n">48.4</td><td class="n">1,453</td><td class="n">58.00</td><td class="ref">INC-1058</td></tr>
+        <tr><td>fra1-app-01</td><td>Storefront app</td><td>C8</td><td class="n">99.980</td><td class="n">9</td><td class="n">50.1</td><td class="n">66.5</td><td class="n">417</td><td class="n">112.00</td><td class="ref">INC-1058</td></tr>
+        <tr><td>fra1-app-02</td><td>Storefront app</td><td>C8</td><td class="n">99.980</td><td class="n">9</td><td class="n">48.3</td><td class="n">63.6</td><td class="n">432</td><td class="n">112.00</td><td class="ref">INC-1058</td></tr>
+        <tr><td>fra1-app-03</td><td>Storefront app</td><td>C8</td><td class="n">99.980</td><td class="n">9</td><td class="n">45.4</td><td class="n">73.5</td><td class="n">479</td><td class="n">112.00</td><td class="ref">INC-1058</td></tr>
+        <tr><td>fra1-app-04</td><td>Storefront app</td><td>C8</td><td class="n">99.980</td><td class="n">9</td><td class="n">43.0</td><td class="n">62.1</td><td class="n">450</td><td class="n">112.00</td><td class="ref">INC-1058</td></tr>
+        <tr><td>fra1-app-05</td><td>Storefront app</td><td>C8</td><td class="n">99.980</td><td class="n">9</td><td class="n">54.7</td><td class="n">71.0</td><td class="n">560</td><td class="n">112.00</td><td class="ref">INC-1058</td></tr>
+        <tr><td>fra1-app-06</td><td>Storefront app</td><td>C8</td><td class="n">99.980</td><td class="n">9</td><td class="n">55.2</td><td class="n">60.2</td><td class="n">532</td><td class="n">112.00</td><td class="ref">INC-1058</td></tr>
+        <tr><td>fra1-api-01</td><td>API</td><td>C8</td><td class="n">99.980</td><td class="n">9</td><td class="n">37.5</td><td class="n">52.7</td><td class="n">602</td><td class="n">112.00</td><td class="ref">INC-1058</td></tr>
+        <tr><td>fra1-api-02</td><td>API</td><td>C8</td><td class="n">99.980</td><td class="n">9</td><td class="n">41.3</td><td class="n">54.1</td><td class="n">741</td><td class="n">112.00</td><td class="ref">INC-1058</td></tr>
+        <tr><td>fra1-worker-01</td><td>Queue worker</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">50.4</td><td class="n">47.8</td><td class="n">189</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>fra1-worker-02</td><td>Queue worker</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">58.0</td><td class="n">49.8</td><td class="n">91</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>fra1-db-01</td><td>PostgreSQL replica</td><td>D16</td><td class="n">100.000</td><td class="n">0</td><td class="n">37.8</td><td class="n">83.3</td><td class="n">182</td><td class="n">566.00</td><td class="ref"></td></tr>
+        <tr><td>fra1-db-02</td><td>PostgreSQL replica</td><td>D16</td><td class="n">100.000</td><td class="n">0</td><td class="n">27.1</td><td class="n">86.0</td><td class="n">180</td><td class="n">566.00</td><td class="ref"></td></tr>
+        <tr><td>fra1-cache-01</td><td>Redis</td><td>M8</td><td class="n">99.973</td><td class="n">12</td><td class="n">13.5</td><td class="n">79.5</td><td class="n">119</td><td class="n">214.00</td><td class="ref">INC-1058, EVT-0481</td></tr>
+        <tr><td>fra1-cache-02</td><td>Redis</td><td>M8</td><td class="n">99.980</td><td class="n">9</td><td class="n">12.9</td><td class="n">78.7</td><td class="n">92</td><td class="n">214.00</td><td class="ref">INC-1058</td></tr>
+        <tr><td>fra1-queue-01</td><td>RabbitMQ</td><td>C4</td><td class="n">100.000</td><td class="n">0</td><td class="n">12.5</td><td class="n">44.0</td><td class="n">78</td><td class="n">58.00</td><td class="ref"></td></tr>
+        <tr><td>fra1-bastion-01</td><td>Bastion</td><td>S2</td><td class="n">100.000</td><td class="n">0</td><td class="n">2.7</td><td class="n">23.0</td><td class="n">3</td><td class="n">29.00</td><td class="ref"></td></tr>
+      </tbody>
+      <tbody>
+        <tr class="group"><th colspan="10" scope="colgroup">LON-1 London<span>8 servers · 99.975% · €1,344.00</span></th></tr>
+        <tr><td>lon1-web-01</td><td>Web, nginx</td><td>C4</td><td class="n">99.953</td><td class="n">21</td><td class="n">26.5</td><td class="n">40.4</td><td class="n">1,355</td><td class="n">58.00</td><td class="ref">INC-1073</td></tr>
+        <tr><td>lon1-web-02</td><td>Web, nginx</td><td>C4</td><td class="n">99.953</td><td class="n">21</td><td class="n">29.9</td><td class="n">44.7</td><td class="n">1,626</td><td class="n">58.00</td><td class="ref">INC-1073</td></tr>
+        <tr><td>lon1-app-01</td><td>Storefront app</td><td>C8</td><td class="n">99.953</td><td class="n">21</td><td class="n">39.0</td><td class="n">58.5</td><td class="n">520</td><td class="n">112.00</td><td class="ref">INC-1073</td></tr>
+        <tr><td>lon1-app-02</td><td>Storefront app</td><td>C8</td><td class="n">99.953</td><td class="n">21</td><td class="n">49.2</td><td class="n">62.0</td><td class="n">403</td><td class="n">112.00</td><td class="ref">INC-1073</td></tr>
+        <tr><td>lon1-db-01</td><td>PostgreSQL replica</td><td>D16</td><td class="n">100.000</td><td class="n">0</td><td class="n">34.9</td><td class="n">85.1</td><td class="n">168</td><td class="n">566.00</td><td class="ref"></td></tr>
+        <tr><td>lon1-cache-01</td><td>Redis</td><td>M8</td><td class="n">100.000</td><td class="n">0</td><td class="n">14.8</td><td class="n">83.9</td><td class="n">141</td><td class="n">214.00</td><td class="ref"></td></tr>
+        <tr><td>lon1-ci-01</td><td>CI runner</td><td>C8</td><td class="n">100.000</td><td class="n">0</td><td class="n">27.4</td><td class="n">67.5</td><td class="n">405</td><td class="n">112.00</td><td class="ref"></td></tr>
+        <tr><td>lon1-ci-02</td><td>CI runner</td><td>C8</td><td class="n">99.991</td><td class="n">4</td><td class="n">18.4</td><td class="n">48.9</td><td class="n">365</td><td class="n">112.00</td><td class="ref">EVT-0437</td></tr>
+      </tbody>
+      <tbody class="total">
+        <tr><th colspan="3" scope="row">All servers (72)</th><td class="n">99.986</td><td class="n">463</td><td class="n">35.6</td><td class="n">60.4</td><td class="n">39,670</td><td class="n">10,730.00</td><td></td></tr>
+      </tbody>
+    </table>
+    <p class="small">Plans: S2 2&nbsp;vCPU, 4&nbsp;GB, €29.00 · C4 4&nbsp;vCPU, 8&nbsp;GB, €58.00 · C8
+      8&nbsp;vCPU, 16&nbsp;GB, €112.00 · M8 8&nbsp;vCPU, 64&nbsp;GB, €214.00 · D16 16&nbsp;vCPU,
+      128&nbsp;GB, NVMe, €486.00 per month. PostgreSQL servers carry 2,000&nbsp;GB volumes, OpenSearch
+      1,000&nbsp;GB and monitoring 500&nbsp;GB.</p>
+
+    <section class="contacts">
+      <h3>Your service team</h3>
+      <div class="contact-row">
+        <div>
+          <p class="who">Ingrid Vos</p>
+          <p>Service delivery manager<br>ingrid.vos@tidewater.example<br>+31 20 555 0142</p>
+        </div>
+        <div>
+          <p class="who">Operations centre, 24/7</p>
+          <p>noc@tidewater.example<br>+31 20 555 0100<br>status.tidewater.example</p>
+        </div>
+        <div>
+          <p class="who">Tidewater Cloud B.V.</p>
+          <p>Keizersgracht 418<br>1016 GC Amsterdam, Netherlands<br>KvK 81234567</p>
+        </div>
+      </div>
+    </section>
+  </section>
+</body>
+</html>
