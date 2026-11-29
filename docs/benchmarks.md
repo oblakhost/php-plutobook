@@ -4,10 +4,10 @@ How does PlutoBook compare with the other ways PHP apps make PDFs? We rendered 7
 
 ## In short
 
-- PlutoBook's PDFs look like Chrome's on 3 of 7 documents; *What each engine needs* lists the differences we found. Once loaded, it takes 17.2 ms per PDF, against 32.7 ms for Chrome via chrome-php (kept running) and 122 ms for Gotenberg 8.
+- PlutoBook's PDFs look like Chrome's on 3 of 7 documents; *What each engine needs* lists the differences we found. Once loaded, it takes 17.6 ms per PDF, against 32.3 ms for Chrome via chrome-php (kept running) and 121 ms for Gotenberg 8.
 - Gotenberg 8, Chrome via chrome-php (kept running) and Chrome command line (one process per PDF) match Chrome on every document, as they use Chrome; they need Chrome or a Chrome service next to PHP.
 - wkhtmltopdf 0.12.6 via Snappy, Dompdf 3 (same HTML), mPDF 8 (same HTML) and TCPDF 6 writeHTML() (same HTML) didn't look like Chrome on any document: they can't lay out flexbox, and some can't load web fonts.
-- Rewritten by hand for Dompdf, the invoice looks right and takes 42.4 ms per PDF, but the rewrite is 225 lines of code for that one document.
+- Rewritten by hand for Dompdf, the invoice looks right and takes 42.1 ms per PDF, but the rewrite is 225 lines of code for that one document.
 - Rewritten by hand for TCPDF, the invoice looks right and takes 8.0 ms per PDF, but the rewrite is 338 lines of code for that one document.
 
 ## What was left out
@@ -20,16 +20,16 @@ The reference for each document is the PDF that Gotenberg 8.40.0 with Chromium 1
 
 | Engine | Looks like Chrome | Text you can copy | One PDF, ready | From a cold start | Memory | Code you write |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| PlutoBook | 3 of 7 | 99% | 17.2 ms | 45.3 ms | 35 MB | 15 lines * |
-| Gotenberg 8 | 7 of 7 | 100% | 122 ms | 131 ms | 909 MB | 26 lines |
-| Chrome via chrome-php (kept running) | 7 of 7 | 100% | 32.7 ms | 198 ms | 468 MB | 34 lines |
-| Chrome command line (one process per PDF) | 7 of 7 | 100% | 220 ms | 222 ms | 226 MB | 32 lines |
-| wkhtmltopdf 0.12.6 via Snappy | 0 of 7 | 26% | 272 ms | 275 ms | 148 MB | 27 lines |
-| Dompdf 3 (same HTML) | 0 of 7 | 17% | 105 ms | 118 ms | 86 MB | 24 lines |
-| mPDF 8 (same HTML) | 0 of 7 | 89% | 237 ms | 269 ms | 815 MB | 29 lines |
-| TCPDF 6 writeHTML() (same HTML) | 0 of 7 | 89% | 56.9 ms | 78.3 ms | 95 MB | 21 lines |
-| Dompdf 3, template rewritten *port* | 1 of 1 | 100% | 42.4 ms | 60.3 ms | 42 MB | 225 lines |
-| TCPDF 6, drawn with its API *port* | 1 of 1 | 100% | 8.0 ms | 29.2 ms | 20 MB | 338 lines |
+| PlutoBook | 3 of 7 | 99% | 17.6 ms | 42.1 ms | 33 MB | 15 lines * |
+| Gotenberg 8 | 7 of 7 | 100% | 121 ms | 132 ms | 938 MB | 26 lines |
+| Chrome via chrome-php (kept running) | 7 of 7 | 100% | 32.3 ms | 201 ms | 460 MB | 34 lines |
+| Chrome command line (one process per PDF) | 7 of 7 | 100% | 225 ms | 235 ms | 224 MB | 32 lines |
+| wkhtmltopdf 0.12.6 via Snappy | 0 of 7 | 26% | 268 ms | 274 ms | 143 MB | 27 lines |
+| Dompdf 3 (same HTML) | 0 of 7 | 17% | 101 ms | 120 ms | 87 MB | 24 lines |
+| mPDF 8 (same HTML) | 0 of 7 | 89% | 237 ms | 272 ms | 816 MB | 29 lines |
+| TCPDF 6 writeHTML() (same HTML) | 0 of 7 | 89% | 55.6 ms | 77.6 ms | 96 MB | 21 lines |
+| Dompdf 3, template rewritten *port* | 1 of 1 | 100% | 42.1 ms | 60.9 ms | 37 MB | 225 lines |
+| TCPDF 6, drawn with its API *port* | 1 of 1 | 100% | 8.0 ms | 28.7 ms | 19 MB | 338 lines |
 
 - **Looks like Chrome**: documents whose pages match the Chrome reference closely (a layout score of 95% or more, see below).
 - **Text you can copy**: how much of the reference's text can be found, searched and copied in the PDF, on the engine's worst document. Missing or wrong letters lower it; so do letters a PDF reader can't turn back into text, and letters in the wrong case.
@@ -44,15 +44,15 @@ The median time for one PDF once the engine is loaded.
 
 | Engine | Invoice | Operations report | Event ticket | Multilingual letter | Shipping label | SEPA payment slip | Service agreement |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| PlutoBook | 16.6 ms | 28.8 ms | 15.2 ms | 32.1 ms | 18.3 ms | 15.6 ms | 17.2 ms |
-| Gotenberg 8 | 117 ms | 153 ms | 292 ms | 142 ms | 107 ms | 108 ms | 122 ms |
-| Chrome via chrome-php (kept running) | 32.7 ms | 69.4 ms | 164 ms | 36.0 ms | 14.2 ms | 20.6 ms | 29.9 ms |
-| Chrome command line (one process per PDF) | 217 ms | 278 ms | 380 ms | 243 ms | 207 ms | 216 ms | 220 ms |
-| wkhtmltopdf 0.12.6 via Snappy | 278 ms | 295 ms | 272 ms | 274 ms | 262 ms | 265 ms | 269 ms |
-| Dompdf 3 (same HTML) | 133 ms | 945 ms | 80.0 ms | 105 ms | 58.4 ms | 116 ms | 90.9 ms |
-| mPDF 8 (same HTML) | 237 ms | 1.78 s | 30.4 ms | 474 ms | 27.3 ms | 238 ms | 79.2 ms |
-| TCPDF 6 writeHTML() (same HTML) | 156 ms | 770 ms | 21.4 ms | 62.4 ms | failed | 49.4 ms | 51.4 ms |
-| Dompdf 3, template rewritten *port* | 42.4 ms |  |  |  |  |  |  |
+| PlutoBook | 17.8 ms | 28.4 ms | 13.4 ms | 30.5 ms | 17.6 ms | 16.2 ms | 17.1 ms |
+| Gotenberg 8 | 120 ms | 154 ms | 263 ms | 130 ms | 103 ms | 108 ms | 121 ms |
+| Chrome via chrome-php (kept running) | 33.2 ms | 73.1 ms | 156 ms | 32.3 ms | 13.5 ms | 20.5 ms | 30.2 ms |
+| Chrome command line (one process per PDF) | 225 ms | 278 ms | 363 ms | 231 ms | 198 ms | 216 ms | 217 ms |
+| wkhtmltopdf 0.12.6 via Snappy | 280 ms | 296 ms | 267 ms | 274 ms | 260 ms | 265 ms | 268 ms |
+| Dompdf 3 (same HTML) | 137 ms | 956 ms | 72.5 ms | 101 ms | 59.6 ms | 116 ms | 87.5 ms |
+| mPDF 8 (same HTML) | 237 ms | 1.80 s | 29.1 ms | 467 ms | 27.5 ms | 239 ms | 77.6 ms |
+| TCPDF 6 writeHTML() (same HTML) | 154 ms | 782 ms | 21.0 ms | 60.8 ms | failed | 48.9 ms | 50.5 ms |
+| Dompdf 3, template rewritten *port* | 42.1 ms |  |  |  |  |  |  |
 | TCPDF 6, drawn with its API *port* | 8.0 ms |  |  |  |  |  |  |
 
 ## How close each PDF is to Chrome's
@@ -61,7 +61,7 @@ The layout score compares where ink lands on each page with Chrome's PDF. 100% i
 
 | Engine | Invoice | Operations report | Event ticket | Multilingual letter | Shipping label | SEPA payment slip | Service agreement |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| PlutoBook | matches, 99% | broken, 44% | broken, 13% | matches, 97% | matches, 100% | close, 69% | close, 89% |
+| PlutoBook | matches, 99% | broken, 44% | broken, 13% | matches, 97% | matches, 100% | close, 88% | close, 89% |
 | Gotenberg 8 | matches, 100% | matches, 100% | matches, 100% | matches, 100% | matches, 100% | matches, 100% | matches, 100% |
 | Chrome via chrome-php (kept running) | matches, 100% | matches, 100% | matches, 100% | matches, 100% | matches, 100% | matches, 100% | matches, 100% |
 | Chrome command line (one process per PDF) | matches, 100% | matches, 100% | matches, 100% | matches, 100% | matches, 100% | matches, 100% | matches, 100% |
@@ -186,8 +186,8 @@ The [full results](https://github.com/oblakhost/php-plutobook/blob/master/bench/
 
 Each engine ran in its own PHP process and rendered each document 50 times after 3 untimed renders; cold starts are the median of 5 new processes per document. Results depend on the machine, so compare engines with each other rather than reading the times as absolute.
 
-- Cold starts leave out starting the Gotenberg container (260 ms until it answered): it runs as a service before the first PDF. Chromium inside it starts with the first PDF, which falls in the untimed warm-up renders. For chrome-php, cold starts include starting Chrome.
-- wkhtmltopdf ran inside a container through `docker exec`, which adds about 32 ms to each of its PDFs.
+- Cold starts leave out starting the Gotenberg container (231 ms until it answered): it runs as a service before the first PDF. Chromium inside it starts with the first PDF, which falls in the untimed warm-up renders. For chrome-php, cold starts include starting Chrome.
+- wkhtmltopdf ran inside a container through `docker exec`, which adds about 34 ms to each of its PDFs.
 - PHP ran without opcache. With opcache, as under PHP-FPM, the pure-PHP libraries would skip compiling their code on each cold start, so their cold-start times are on the slow side.
 
 |  | Detail |
@@ -197,7 +197,7 @@ Each engine ran in its own PHP process and rendered each document 50 times after
 | os | Linux 7.3.6-300.vanilla.fc44.x86_64 |
 | container engine | docker |
 | php | 8.4.28 NTS, no opcache |
-| plutobook | extension 0.1.0-dev built from this repository, PlutoBook 0.20.0 |
+| plutobook | extension 0.1.0-dev built from this repository, PlutoBook 0.21.0 |
 | chrome | Google Chrome 158.0.8127.88 |
 | wkhtmltopdf | wkhtmltopdf 0.12.6.1 (with patched qt) |
 | gotenberg image | docker.io/gotenberg/gotenberg:8.40.0 |

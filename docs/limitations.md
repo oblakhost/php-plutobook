@@ -10,7 +10,7 @@ Both are on
 `linear-gradient()` and `radial-gradient()` backgrounds aren't drawn, and an
 element can have only one background layer. Use a solid colour, an image, or an
 inline SVG with a gradient instead. See PlutoBook's
-[feature list](https://github.com/plutoprint/plutobook/blob/v0.20.0/FEATURES.md#backgrounds-and-borders).
+[feature list](https://github.com/plutoprint/plutobook/blob/v0.21.0/FEATURES.md#backgrounds-and-borders).
 
 ## One page size per document
 
