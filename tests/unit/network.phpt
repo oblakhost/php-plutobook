@@ -49,6 +49,9 @@ $cases = [
     'redirect to another host' => ["$origin/redirect/away", $local],
     'redirect loop' => ["$origin/redirect/loop", $local],
     'redirect to ftp:' => ["$origin/redirect/ftp", $local],
+    'redirect to file:' => ["$origin/redirect/file", $local],
+    'redirect to javascript:' => ["$origin/redirect/javascript", $local],
+    'redirect to custom scheme' => ["$origin/redirect/custom", $local],
     'empty body' => ["$origin/empty.png", $local],
     'host not listed' => ["http://localhost:$port/img/dot.png", $local],
     'wildcard is subdomains only' => ["http://localhost:$port/img/dot.png", ['*.localhost']],
@@ -116,6 +119,9 @@ HTTP error                  http-error (HTTP 404)
 redirect to another host    host-not-allowed (redirect target localhost is not in allowedHosts)
 redirect loop               redirect-error (more than 5 redirects)
 redirect to ftp:            redirect-error (redirect to a ftp: URL)
+redirect to file:           redirect-error (redirect to a file: URL)
+redirect to javascript:     redirect-error (redirect to a javascript: URL)
+redirect to custom scheme   redirect-error (redirect to a plutobook-test: URL)
 empty body                  empty (empty file)
 host not listed             host-not-allowed (localhost is not in allowedHosts)
 wildcard is subdomains only host-not-allowed (localhost is not in allowedHosts)

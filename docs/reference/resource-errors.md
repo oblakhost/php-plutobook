@@ -23,7 +23,7 @@ below; `detail` is human-readable text such as `HTTP 404`. See
 | `host-not-allowed` | The host, or a redirect's host, isn't in `allowedHosts`. |
 | `blocked-address` | The host resolved to an internal address, and no other address of the host connected. |
 | `http-error` | The final response status isn't 2xx. |
-| `redirect-error` | Too many redirects, or a redirect from https to http or to another scheme. |
+| `redirect-error` | Too many redirects, a redirect from https to http, or a redirect to a malformed URL or to any scheme other than http and https, such as `file:` or `javascript:`. |
 | `tls-error` | The TLS handshake or certificate check failed. |
 | `timeout` | The download took longer than `plutobook.http_timeout`, the document used up `plutobook.http_document_timeout`, or PHP's time limit passed. |
 | `network-error` | DNS, connection and other transfer failures, or a libcurl older than 7.68.0. |
