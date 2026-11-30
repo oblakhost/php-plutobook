@@ -33,6 +33,7 @@ def inputs(version, mode="suite"):
     for key, pattern in {
         "php": f"*/php-{version}.tar.xz", "sdk": "*/php/php-sdk-binary-tools/tar.gz/*",
         "renderer": "*/plutobook-*-win-x64.zip", "fonts": "*/dejavu-fonts-ttf-*.tar.bz2",
+        "inter": "*/Inter-*.zip",
         "curl": "*/curl-*.tar.gz", "tls": "*/openssl-*-vs17-x64.zip",
         "zlib": "*/zlib-*.tar.xz" if mode == "release" else "*/zlib-*-vs17-x64.zip",
     }.items():
@@ -160,7 +161,8 @@ def main(version, mode, *args):
                       key=lambda p: tuple(map(int, p.name.split("."))))
     private = versions[-1] if versions else None
     deps_key = hashlib.sha256((compiler + (private.name if private else "") + digest(run / "scripts/windows/build-deps.cmd") +
-                              "".join(pin for key, (_, pin) in files.items() if key != "php")).encode()).hexdigest()[:12]
+                              # Inter only feeds the text extraction test, not the dependencies.
+                              "".join(pin for key, (_, pin) in files.items() if key not in ("php", "inter"))).encode()).hexdigest()[:12]
     deps = root / "deps" / deps_key
     recipe = digest(run / "scripts/windows/build-php.cmd")[:8]
     source = root / "php" / f"{version}-{thread}-{recipe}-{files['php'][1][:8]}-{deps_key}"
@@ -264,6 +266,13 @@ def main(version, mode, *args):
             subprocess.run([*cli, "tests/integration/memory.php", out / "invoice.html", *interval],
                            stdout=memory, env=env, check=True)
         print(f"Verified invoice memory run in {time.monotonic() - started:.1f} s")
+        # Tabular figures, ligatures and localized forms must stay copyable. The fixture loads
+        # Inter with @font-face from this folder; DejaVu comes from the private Fontconfig.
+        text_fonts = run / "text-fonts"
+        (text_fonts / "inter").mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(archives["inter"]) as archive:
+            (text_fonts / "inter/Inter-Regular.ttf").write_bytes(archive.read("extras/ttf/Inter-Regular.ttf"))
+        subprocess.run(cli + ["tests/integration/text-extraction.php", text_fonts, out], env=env, check=True)
         args = ["tests/unit"]
     status = subprocess.call(
         [php, "-n", source / "run-tests.php", "-n", "-p", php, *openssl, "-d", f"extension={module}",

@@ -74,13 +74,13 @@ def collect(version):
     check_names(windows, {job["artifact"] for job in jobs})
     for job in jobs:
         directory = windows / job["artifact"]
-        check_names(directory, {job["zip"], "cli.pdf"})
+        check_names(directory, {job["zip"], "cli.pdf", "text.pdf"})
         # Poppler writes reports and page images next to the PDF. Keep the downloaded inputs intact.
         inspection = ROOT / "build/windows-invoices" / job["artifact"]
         inspection.mkdir(parents=True, exist_ok=True)
-        invoice = inspection / "cli.pdf"
-        shutil.copyfile(directory / "cli.pdf", invoice)
-        subprocess.run([sys.executable, ROOT / "tests/integration/inspect-invoice.py", invoice], check=True)
+        for pdf, inspector in (("cli.pdf", "inspect-invoice.py"), ("text.pdf", "inspect-text.py")):
+            shutil.copyfile(directory / pdf, inspection / pdf)
+            subprocess.run([sys.executable, ROOT / "tests/integration" / inspector, inspection / pdf], check=True)
         assets.append(directory / job["zip"])
 
     for file in assets:

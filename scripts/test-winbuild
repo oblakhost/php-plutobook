@@ -68,6 +68,7 @@ if [[ $mode != php ]] && ! grep -Eq 'Tests passed *: +[1-9]' "$report/run.log"; 
 fi
 if [[ $mode == suite || $mode == release ]]; then
   python3 tests/integration/inspect-invoice.py "$report/cli.pdf"
+  python3 tests/integration/inspect-text.py "$report/text.pdf"
 fi
 if [[ $mode == suite ]]; then
   # Keep the verified ZIP accessible on the host after deleting this run's scratch files.
