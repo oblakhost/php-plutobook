@@ -276,21 +276,22 @@ static curl_socket_t php_plutobook_open_socket(void *closure, curlsocktype purpo
 {
 	php_plutobook_download *download = closure;
 	bool internal = false;
+	char text[INET6_ADDRSTRLEN] = "";
 	if (address->family == AF_INET) {
 		const struct sockaddr_in *ipv4 = (const struct sockaddr_in *)&address->addr;
 		internal = php_plutobook_internal_ipv4(ipv4->sin_addr.s_addr);
-		inet_ntop(AF_INET, &ipv4->sin_addr, download->blocked_address,
-		          sizeof(download->blocked_address));
+		inet_ntop(AF_INET, &ipv4->sin_addr, text, sizeof(text));
 	} else if (address->family == AF_INET6) {
 		const struct sockaddr_in6 *ipv6 = (const struct sockaddr_in6 *)&address->addr;
 		internal = php_plutobook_internal_ipv6(&ipv6->sin6_addr);
-		inet_ntop(AF_INET6, &ipv6->sin6_addr, download->blocked_address,
-		          sizeof(download->blocked_address));
+		inet_ntop(AF_INET6, &ipv6->sin6_addr, text, sizeof(text));
 	} else {
 		internal = true;
 	}
 	if (purpose != CURLSOCKTYPE_IPCXN || (internal && !PLUTOBOOK_G(allow_private_addresses))) {
+		// libcurl goes on to the host's next address, so remember the refused one only.
 		download->blocked = true;
+		memcpy(download->blocked_address, text, sizeof(text));
 		return CURL_SOCKET_BAD;
 	}
 #ifdef PHP_WIN32
@@ -430,7 +431,8 @@ php_plutobook_transfer_error(CURLcode result, const php_plutobook_download *down
 		snprintf(detail, detail_size, "PHP time limit reached");
 		return PHP_PLUTOBOOK_ASSET_TIMEOUT;
 	}
-	if (download->blocked) {
+	// Only when no address connected: after a refused one, another may connect and fail later.
+	if (download->blocked && result == CURLE_COULDNT_CONNECT) {
 		snprintf(detail, detail_size, "connection to internal address %s refused",
 		         download->blocked_address);
 		return PHP_PLUTOBOOK_ASSET_BLOCKED_ADDRESS;

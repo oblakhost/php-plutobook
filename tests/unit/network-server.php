@@ -9,8 +9,10 @@ declare(strict_types=1);
 $transport = $argv[1] ?? 'tcp';
 $font = $argv[2] ?? '';
 $options = $transport === 'tls' ? ['ssl' => ['local_cert' => $argv[3] ?? '']] : [];
+// PLUTOBOOK_TEST_LISTEN picks another local IPv4 address, for tests in a network namespace.
+$listen = getenv('PLUTOBOOK_TEST_LISTEN') ?: '127.0.0.1';
 $server = stream_socket_server(
-    "$transport://127.0.0.1:0",
+    "$transport://$listen:0",
     $errno,
     $errstr,
     STREAM_SERVER_BIND | STREAM_SERVER_LISTEN,

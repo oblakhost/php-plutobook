@@ -21,7 +21,7 @@ below; `detail` is human-readable text such as `HTTP 404`. See
 | `permission-denied` | PHP can't read the file. |
 | `read-error` | Reading the file, or handing it to PlutoBook, failed. |
 | `host-not-allowed` | The host, or a redirect's host, isn't in `allowedHosts`. |
-| `blocked-address` | The host resolved to an internal address. |
+| `blocked-address` | The host resolved to an internal address, and no other address of the host connected. |
 | `http-error` | The final response status isn't 2xx. |
 | `redirect-error` | Too many redirects, or a redirect from https to http or to another scheme. |
 | `tls-error` | The TLS handshake or certificate check failed. |
