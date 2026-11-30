@@ -12,7 +12,9 @@ const config = {
   tagline: 'Make PDFs from HTML and CSS, right inside PHP.',
   url: 'https://php.plutobook.dev',
   baseUrl: '/',
-  trailingSlash: false,
+  // Every page is a folder with index.html, so GitHub Pages serves both /install/ and
+  // /install (redirected to /install/). With false, /install/ was a 404.
+  trailingSlash: true,
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
   markdown: {
