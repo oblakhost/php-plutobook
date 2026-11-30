@@ -406,19 +406,39 @@ static php_plutobook_asset_status php_plutobook_check_target(php_plutobook_docum
 	return status;
 }
 
-static void php_plutobook_configure(CURL *curl, const char *target,
+// Limit the handle to http and https. A module built against libcurl 7.85 or newer headers can
+// meet an older libcurl at run time, which rejects CURLOPT_PROTOCOLS_STR as an unknown option.
+static bool php_plutobook_restrict_protocols(CURL *curl)
+{
+	// NOLINTBEGIN(bugprone-sizeof-expression)
+#if LIBCURL_VERSION_NUM >= 0x075500
+	if (curl_easy_setopt(curl, CURLOPT_PROTOCOLS_STR, "http,https") == CURLE_OK) {
+		return true;
+	}
+#endif
+	const long protocols = CURLPROTO_HTTP | CURLPROTO_HTTPS;
+	CURLcode result;
+#ifdef CURL_IGNORE_DEPRECATION
+	CURL_IGNORE_DEPRECATION(result = curl_easy_setopt(curl, CURLOPT_PROTOCOLS, protocols);)
+#else
+	result = curl_easy_setopt(curl, CURLOPT_PROTOCOLS, protocols);
+#endif
+	// NOLINTEND(bugprone-sizeof-expression)
+	return result == CURLE_OK;
+}
+
+// Returns false when the handle cannot be limited to http and https.
+static bool php_plutobook_configure(CURL *curl, const char *target,
                                     php_plutobook_download *download, long timeout_ms, char *error)
 {
 	const char *ca_file = PLUTOBOOK_G(http_ca_file);
+	curl_easy_reset(curl);
+	if (!php_plutobook_restrict_protocols(curl)) {
+		return false;
+	}
 	// libcurl's compile-time option type checks expand curl_easy_setopt() into sizeof tests.
 	// NOLINTBEGIN(bugprone-sizeof-expression)
-	curl_easy_reset(curl);
 	curl_easy_setopt(curl, CURLOPT_URL, target);
-#if LIBCURL_VERSION_NUM >= 0x075500
-	curl_easy_setopt(curl, CURLOPT_PROTOCOLS_STR, "http,https");
-#else
-	curl_easy_setopt(curl, CURLOPT_PROTOCOLS, (long)(CURLPROTO_HTTP | CURLPROTO_HTTPS));
-#endif
 	// Redirects are followed by the caller, which re-checks every target.
 	curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 0L);
 	// Ignore http_proxy and similar environment variables.
@@ -448,6 +468,7 @@ static void php_plutobook_configure(CURL *curl, const char *target,
 	curl_easy_setopt(curl, CURLOPT_XFERINFODATA, download);
 	curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, error);
 	// NOLINTEND(bugprone-sizeof-expression)
+	return true;
 }
 
 static php_plutobook_asset_status
@@ -598,7 +619,12 @@ plutobook_resource_data_t *php_plutobook_fetch_remote(php_plutobook_document *do
 		char error[CURL_ERROR_SIZE] = "";
 		download.size = 0;
 		download.too_large = download.blocked = download.interrupted = false;
-		php_plutobook_configure(doc->http, target, &download, (long)remaining, error);
+		if (!php_plutobook_configure(doc->http, target, &download, (long)remaining, error)) {
+			snprintf(detail, detail_size,
+			         "libcurl refused to limit the transfer to http and https");
+			*status = PHP_PLUTOBOOK_ASSET_NETWORK_ERROR;
+			break;
+		}
 		CURLcode result = curl_easy_perform(doc->http);
 		if (result != CURLE_OK) {
 			*status = php_plutobook_transfer_error(result, &download, error, detail, detail_size);
