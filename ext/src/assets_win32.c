@@ -127,9 +127,12 @@ static php_plutobook_asset_status php_plutobook_win_open(HANDLE parent, const ch
 	InitializeObjectAttributes(&attributes, &name, OBJ_CASE_INSENSITIVE | OBJ_DONT_REPARSE, parent,
 	                           NULL);
 	IO_STATUS_BLOCK io;
-	NTSTATUS status =
-	    NtOpenFile(result, access | FILE_READ_ATTRIBUTES | SYNCHRONIZE, &attributes, &io,
-	               FILE_SHARE_READ | FILE_SHARE_WRITE, FILE_SYNCHRONOUS_IO_NONALERT);
+	// Share delete too: the base folder stays open for the Document's lifetime, and other
+	// programs must still be able to rename or remove it. Reads go through this handle, so a
+	// rename cannot redirect them.
+	NTSTATUS status = NtOpenFile(result, access | FILE_READ_ATTRIBUTES | SYNCHRONIZE, &attributes,
+	                             &io, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+	                             FILE_SYNCHRONOUS_IO_NONALERT);
 	if (status >= 0) {
 		return PHP_PLUTOBOOK_ASSET_OK;
 	}
@@ -139,6 +142,9 @@ static php_plutobook_asset_status php_plutobook_win_open(HANDLE parent, const ch
 		return PHP_PLUTOBOOK_ASSET_MISSING;
 	case ERROR_ACCESS_DENIED:
 		return PHP_PLUTOBOOK_ASSET_PERMISSION_DENIED;
+	case ERROR_SHARING_VIOLATION:
+		// Another program holds the file without sharing it for reading.
+		return PHP_PLUTOBOOK_ASSET_READ_ERROR;
 	default:
 		return PHP_PLUTOBOOK_ASSET_VERIFICATION_FAILED;
 	}
@@ -181,9 +187,9 @@ static HANDLE php_plutobook_win_open_absolute(const char *path, ACCESS_MASK acce
 	default:
 		return INVALID_HANDLE_VALUE;
 	}
-	HANDLE directory =
-	    CreateFileW(drive, FILE_TRAVERSE | FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE,
-	                NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+	HANDLE directory = CreateFileW(drive, FILE_TRAVERSE | FILE_READ_ATTRIBUTES,
+	                               FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+	                               OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
 	if (directory == INVALID_HANDLE_VALUE) {
 		return INVALID_HANDLE_VALUE;
 	}
