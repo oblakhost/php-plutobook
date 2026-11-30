@@ -17,6 +17,16 @@ $urls = [
     'http://[::ffff:172.16.0.1]/a.png',
     'http://[fd00::1]/a.png',
     'http://0.0.0.0:9/a.png',
+    // IPv6 forms that carry an internal IPv4 address: 6to4 (169.254.169.254, 127.0.0.1),
+    // Teredo with the client address inverted (169.254.169.254, 10.0.0.1; server 1.2.3.4),
+    // and local-use NAT64, whose embedded address is checked in the /96 layout and refused
+    // in any other.
+    'http://[2002:a9fe:a9fe::1]/a.png',
+    'http://[2002:7f00:1::1]:9/a.png',
+    'http://[2001:0:102:304::5601:5601]/a.png',
+    'http://[2001:0:102:304::f5ff:fffe]/a.png',
+    'http://[64:ff9b:1::a9fe:a9fe]/a.png',
+    'http://[64:ff9b:1:1::a9fe:a9fe]/a.png',
 ];
 foreach ($urls as $url) {
     echo str_pad($url, 42), plutobook_test_image($doc, $url, ['*']), "\n";
@@ -35,5 +45,11 @@ http://192.168.0.10/a.png                 blocked-address (connection to interna
 http://[::ffff:172.16.0.1]/a.png          blocked-address (connection to internal address ::ffff:172.16.0.1 refused)
 http://[fd00::1]/a.png                    blocked-address (connection to internal address fd00::1 refused)
 http://0.0.0.0:9/a.png                    blocked-address (connection to internal address 0.0.0.0 refused)
+http://[2002:a9fe:a9fe::1]/a.png          blocked-address (connection to internal address 2002:a9fe:a9fe::1 refused)
+http://[2002:7f00:1::1]:9/a.png           blocked-address (connection to internal address 2002:7f00:1::1 refused)
+http://[2001:0:102:304::5601:5601]/a.png  blocked-address (connection to internal address 2001:0:102:304::5601:5601 refused)
+http://[2001:0:102:304::f5ff:fffe]/a.png  blocked-address (connection to internal address 2001:0:102:304::f5ff:fffe refused)
+http://[64:ff9b:1::a9fe:a9fe]/a.png       blocked-address (connection to internal address 64:ff9b:1::a9fe:a9fe refused)
+http://[64:ff9b:1:1::a9fe:a9fe]/a.png     blocked-address (connection to internal address 64:ff9b:1:1::a9fe:a9fe refused)
 http://localhost:9/a.png                  blocked-address
 bool(false)

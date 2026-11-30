@@ -28,6 +28,10 @@ Templates often contain user data, so the extension is strict by default.
 - Internal addresses are refused: loopback, private networks (10/8, 172.16/12,
   192.168/16, 100.64/10, fc00::/7), link-local addresses (169.254/16, including
   cloud metadata, and fe80::/10), multicast, reserved and unspecified addresses.
+  IPv6 addresses that contain an IPv4 address are judged by that IPv4 address:
+  IPv4-mapped (::ffff:0:0/96), NAT64 (64:ff9b::/96, and 64:ff9b:1::/48 for local
+  use), 6to4 (2002::/16) and Teredo (2001::/32). Local-use NAT64 addresses are
+  only understood in the /96 layout; any other layout is refused.
   The check uses the address actually connected to, so DNS tricks don't get
   around it. An administrator can allow them with `plutobook.allow_private_addresses`.
 

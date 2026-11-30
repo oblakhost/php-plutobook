@@ -226,10 +226,19 @@ static bool php_plutobook_internal_ipv4(uint32_t address)
 	       (a & 0xffff0000U) == 0xc0a80000U || (a & 0xfffe0000U) == 0xc6120000U || (a >> 28) >= 0xe;
 }
 
+// The IPv4 address stored at offset in an IPv6 address, in network byte order.
+static uint32_t php_plutobook_embedded_ipv4(const uint8_t *address, size_t offset)
+{
+	uint32_t embedded;
+	memcpy(&embedded, address + offset, sizeof(embedded));
+	return embedded;
+}
+
 static bool php_plutobook_internal_ipv6(const struct in6_addr *address)
 {
 	static const uint8_t mapped[12] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff};
 	static const uint8_t nat64[12] = {0, 0x64, 0xff, 0x9b};
+	static const uint8_t local_nat64[6] = {0, 0x64, 0xff, 0x9b, 0, 0x01};
 	static const uint8_t zero[12] = {0};
 	const uint8_t *b = address->s6_addr;
 	// ::/96 covers ::, ::1 and the deprecated IPv4-compatible form. None of it is public.
@@ -238,9 +247,23 @@ static bool php_plutobook_internal_ipv6(const struct in6_addr *address)
 	}
 	// IPv4-mapped and NAT64 addresses reach the embedded IPv4 address.
 	if (!memcmp(b, mapped, 12) || !memcmp(b, nat64, 12)) {
-		uint32_t embedded;
-		memcpy(&embedded, b + 12, sizeof(embedded));
-		return php_plutobook_internal_ipv4(embedded);
+		return php_plutobook_internal_ipv4(php_plutobook_embedded_ipv4(b, 12));
+	}
+	// Local-use NAT64 (64:ff9b:1::/48, RFC 8215) places the IPv4 address according to a prefix
+	// length the address does not record. Check the /96 layout and refuse every other one.
+	if (!memcmp(b, local_nat64, sizeof(local_nat64))) {
+		return memcmp(b + 6, zero, 6) ||
+		       php_plutobook_internal_ipv4(php_plutobook_embedded_ipv4(b, 12));
+	}
+	// 6to4 (2002::/16) carries the IPv4 address in bytes 2 to 5.
+	if (b[0] == 0x20 && b[1] == 0x02) {
+		return php_plutobook_internal_ipv4(php_plutobook_embedded_ipv4(b, 2));
+	}
+	// Teredo (2001::/32) carries the server's IPv4 address in bytes 4 to 7 and the client's,
+	// with every bit inverted, in bytes 12 to 15.
+	if (b[0] == 0x20 && b[1] == 0x01 && !b[2] && !b[3]) {
+		return php_plutobook_internal_ipv4(php_plutobook_embedded_ipv4(b, 4)) ||
+		       php_plutobook_internal_ipv4(~php_plutobook_embedded_ipv4(b, 12));
 	}
 	// fc00::/7 unique local, fe80::/10 link-local, fec0::/10 site-local, ff00::/8 multicast.
 	return (b[0] & 0xfe) == 0xfc || (b[0] == 0xfe && (b[1] & 0x80) == 0x80) || b[0] == 0xff;
