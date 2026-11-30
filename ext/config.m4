@@ -2,6 +2,12 @@ PHP_ARG_WITH([plutobook], [whether to build the PlutoBook extension],
   [AS_HELP_STRING([--with-plutobook], [Build the PlutoBook HTML-to-PDF extension])], [yes])
 
 if test "$PHP_PLUTOBOOK" != "no"; then
+  dnl src/document.c refuses ZTS outside Windows. Say so before pkg-config looks for
+  dnl PlutoBook, or PIE's source fallback ends in a misleading "plutobook not found".
+  AS_VAR_IF([PHP_THREAD_SAFETY], [yes], [AC_MSG_ERROR([Thread-safe (ZTS) PHP is not supported on Linux yet.
+Use a non-thread-safe PHP build. Official php Docker images for PHP 8.6 are
+thread-safe; use the 8.6-nts image, or an 8.5 or older image.])])
+
   PKG_CHECK_MODULES([PLUTOBOOK], [plutobook = 0.21.0])
   PHP_EVAL_INCLINE([$PLUTOBOOK_CFLAGS])
   PHP_EVAL_LIBLINE([$PLUTOBOOK_LIBS], [PLUTOBOOK_SHARED_LIBADD])

@@ -76,8 +76,9 @@ All platforms below support PHP 8.2 to 8.6. Linux builds cover x86_64 and arm64
 | ![Linux](https://img.shields.io/badge/Other%20Linux-FCC624?logo=linux&logoColor=black) | glibc 2.28 or newer | any non-thread-safe build | [PIE](https://php.plutobook.dev/install/other-linux) |
 | ![Windows](https://img.shields.io/badge/Windows-0078D4?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGgxMXYxMUgwem0xMyAwaDExdjExSDEzek0wIDEzaDExdjExSDB6bTEzIDBoMTF2MTFIMTN6Ii8+PC9zdmc+) | x64 | thread-safe or not | [PIE](https://php.plutobook.dev/install/windows) |
 
-On Linux with thread-safe PHP or musl (Alpine), PIE compiles the extension, which
-needs the PlutoBook library installed first. macOS isn't supported.
+Thread-safe PHP, such as FrankenPHP or most PHP 8.6 Docker images, isn't
+supported on Linux yet. On musl (Alpine), PIE compiles the extension, which needs
+the PlutoBook library installed first. macOS isn't supported.
 The [installation guide](https://php.plutobook.dev/install) has step-by-step
 instructions for every platform, how to verify downloads and how to build from
 source. The full, current documentation is at
