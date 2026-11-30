@@ -82,6 +82,9 @@ typedef struct {
 	bool loaded;
 	bool busy;
 	bool bailed;
+	// A load or render stopped fetching assets early (time limit, memory, exception, bailout).
+	// PlutoBook keeps the skipped ones as missing, so output waits for a new loadHtml().
+	bool interrupted;
 	// With documentRoot, every file: URL path is relative to asset_root, like a web server's.
 	bool virtual_root;
 	zend_object std;

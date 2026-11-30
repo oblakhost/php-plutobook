@@ -85,7 +85,9 @@ clears the list and rendering adds to it, with each resource listed once, as
 
 ## PlutoBook\Exception
 
-Thrown when rendering or writing fails. It extends `RuntimeException`, and its
+Thrown when rendering or writing fails, or when you render a document whose
+last load or render was cut short by a time limit before all its resources
+loaded (call `loadHtml()` again). It extends `RuntimeException`, and its
 message says what went wrong when that is known. Exceptions thrown by a PHP stream
 wrapper reach your code unchanged. See
 [Errors and time limits](../guides/errors-and-time-limits.md).

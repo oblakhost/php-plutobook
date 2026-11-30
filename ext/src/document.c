@@ -185,6 +185,11 @@ static bool php_plutobook_ready(php_plutobook_document *doc, bool needs_content)
 		php_plutobook_fail("Initialize the document and load HTML before rendering");
 		return false;
 	}
+	if (needs_content && doc->interrupted) {
+		php_plutobook_fail("Loading or rendering this document was interrupted, so some of its "
+		                   "images, stylesheets or fonts were never loaded. Call loadHtml() again");
+		return false;
+	}
 	return true;
 }
 
@@ -354,6 +359,7 @@ PHP_METHOD(PlutoBook_Document, loadHtml)
 	}
 	doc->asset_bytes = 0;
 	doc->network_ms = 0;
+	doc->interrupted = false;
 	const char *base_url = virtual_base ? ZSTR_VAL(virtual_base)
 	                       : base       ? ZSTR_VAL(base)
 	                                    : "file:///";
