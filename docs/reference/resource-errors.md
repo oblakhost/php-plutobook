@@ -19,7 +19,7 @@ below; `detail` is human-readable text such as `HTTP 404`. See
 | `empty` | A zero-byte file or response. |
 | `too-large` | The file or response is larger than `plutobook.max_asset_size`, or would take the document past `plutobook.max_total_asset_size`. |
 | `permission-denied` | PHP can't read the file. |
-| `read-error` | Reading the file, or handing it to PlutoBook, failed. |
+| `read-error` | Reading the file, or handing it to PlutoBook, failed, for example because another program on Windows holds the file without sharing it. |
 | `host-not-allowed` | The host, or a redirect's host, isn't in `allowedHosts`. |
 | `blocked-address` | The host resolved to an internal address, and no other address of the host connected. |
 | `http-error` | The final response status isn't 2xx. |
