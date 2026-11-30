@@ -112,6 +112,7 @@ jobs:
           path: |
             results/${{ matrix.zip }}
             results/cli.pdf
+            results/text.pdf
           if-no-files-found: error
 
   publish:

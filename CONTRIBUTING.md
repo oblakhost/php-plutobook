@@ -105,8 +105,9 @@ across the native PHP builds.
 The first run builds a private x64 NTS PHP CLI and caches it with the pinned
 dependencies under `%USERPROFILE%\pdf-ext`. Each invocation builds a fresh DLL
 against the matching PHP headers. The full run exercises the Windows CLI and
-PHPT suite, renders the invoice on Windows, and inspects the resulting PDF on
-the workstation. The printed directory under `artifacts/winbuild/8.4.28/`
+PHPT suite, renders the invoice and the text extraction fixture on Windows, and
+inspects both PDFs on the workstation, as the release workflow does for every
+Windows ZIP. The printed directory under `artifacts/winbuild/8.4.28/`
 contains the DLL, build log, PDFs and the portable development ZIP. A verified
 copy of the ZIP also lives in `%USERPROFILE%\pdf-ext\artifacts` on the host. Extract the
 ZIP on Windows x64 with the Microsoft Visual C++ v14 x64 runtime installed.
