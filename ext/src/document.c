@@ -260,19 +260,35 @@ static bool php_plutobook_probe_fonts(void)
 
 // PlutoBook loads its fonts once per process, so one probe answers for the whole process.
 // Every load records the problem; the warning, for people who never check, is shown once.
+#ifdef ZTS
+// Thread-safe builds share the probe's result and the warning between threads.
+static MUTEX_T php_plutobook_fonts_lock;
+#endif
+
 static void php_plutobook_check_fonts(php_plutobook_document *doc)
 {
 	static int fonts = -1;
 	static bool warned = false;
+	bool warn = false;
+#ifdef ZTS
+	tsrm_mutex_lock(php_plutobook_fonts_lock);
+#endif
 	if (fonts < 0) {
 		fonts = php_plutobook_probe_fonts();
 	}
-	if (fonts) {
+	const bool found = fonts;
+	if (!found && !warned && !EG(exception)) {
+		warned = warn = true;
+	}
+#ifdef ZTS
+	tsrm_mutex_unlock(php_plutobook_fonts_lock);
+#endif
+	if (found) {
 		return;
 	}
 	php_plutobook_record_skip(doc, "", PHP_PLUTOBOOK_ASSET_NO_FONTS, "");
-	if (!warned && !EG(exception)) {
-		warned = true;
+	// After unlocking: an error handler may run PHP code.
+	if (warn) {
 		php_error_docref(NULL, E_WARNING,
 		                 "No fonts were found, so text will be missing from the PDF unless a web "
 		                 "font covers it. Install Fontconfig and a font package such as DejaVu");
@@ -697,11 +713,17 @@ PHP_MINIT_FUNCTION(plutobook)
 	php_plutobook_handlers.offset = offsetof(php_plutobook_document, std);
 	php_plutobook_handlers.free_obj = php_plutobook_free_object;
 	php_plutobook_handlers.clone_obj = NULL;
+#ifdef ZTS
+	php_plutobook_fonts_lock = tsrm_mutex_alloc();
+#endif
 	return SUCCESS;
 }
 
 PHP_MSHUTDOWN_FUNCTION(plutobook)
 {
+#ifdef ZTS
+	tsrm_mutex_free(php_plutobook_fonts_lock);
+#endif
 	php_plutobook_network_shutdown();
 	UNREGISTER_INI_ENTRIES();
 	return SUCCESS;
