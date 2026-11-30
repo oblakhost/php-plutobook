@@ -20,9 +20,9 @@ Fontconfig reads the system configuration in `/etc/fonts`.
 | Arch Linux | `sudo pacman -S fontconfig ttf-dejavu` |
 | openSUSE | `sudo zypper install fontconfig dejavu-fonts` |
 
-With thread-safe PHP or musl (Alpine), PIE compiles the extension instead, which
-needs the PlutoBook library installed first; see
-[Building from source](from-source.md).
+With musl (Alpine), PIE compiles the extension instead, which needs the PlutoBook
+library installed first; see [Building from source](from-source.md). Thread-safe
+PHP, such as FrankenPHP, isn't supported on Linux yet.
 
 [What the ready-made builds contain](index.md#what-the-ready-made-builds-contain)
 lists the libraries inside the Linux build and what it needs from the system.

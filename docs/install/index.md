@@ -24,12 +24,14 @@ Releases up to 1.2.0 need at least PHP 8.2.35, 8.3.36, 8.4.27 or 8.5.12; see
 | ![](../assets/icons/ubuntu.svg) Ubuntu | 22.04, 24.04 | Ubuntu or Surý's PPA | [deb package](debian-ubuntu.md) or [PIE](#any-platform-pie) |
 | ![](../assets/icons/redhat.svg) RHEL, AlmaLinux, Rocky Linux, CloudLinux | 8, 9, 10 | AppStream or Remi's repository | [rpm package](rhel.md), or [PIE](#any-platform-pie) on 9 and 10 |
 | ![](../assets/icons/cpanel.svg) cPanel (EasyApache 4) | EL 8, 9, 10; Ubuntu 22.04, 24.04 | `ea-php82` to `ea-php86` | [oblak-ea package](cpanel.md) |
-| ![](../assets/icons/docker.svg) Official `php` Docker images | | built into the image | [PIE, plus fonts](debian-ubuntu.md#docker) |
+| ![](../assets/icons/docker.svg) Official `php` Docker images | 8.2 to 8.5, and `8.6-nts` | built into the image | [PIE, plus fonts](debian-ubuntu.md#docker) |
 | ![](../assets/icons/linux.svg) Other Linux | glibc 2.28 and libcurl 7.68.0 or newer | any, non-thread-safe | [PIE](other-linux.md) |
-| ![](../assets/icons/alpinelinux.svg) Alpine, or thread-safe PHP such as FrankenPHP | | | [PIE, compiling from source](from-source.md) |
+| ![](../assets/icons/alpinelinux.svg) Alpine | | | [PIE, compiling from source](from-source.md) |
 | ![](../assets/icons/windows.svg) Windows | x64 | thread-safe or not | [PIE](windows.md) |
 
-macOS isn't supported; develop in a Linux container instead.
+macOS isn't supported; develop in a Linux container instead. On Linux,
+thread-safe PHP, such as FrankenPHP or the PHP 8.6 Docker images other than
+`8.6-nts`, isn't supported yet.
 
 ## Any platform: PIE
 
@@ -42,9 +44,10 @@ php --ri plutobook
 ```
 
 PIE downloads a ready-made build for Linux (x86_64 or arm64, glibc 2.28 or newer,
-non-thread-safe PHP) and for Windows x64. Anywhere else, for example with
-thread-safe PHP or musl, or when you pass configure options, it compiles the
-extension from the release's source archive.
+non-thread-safe PHP) and for Windows x64. With musl, or when you pass configure
+options, it compiles the extension from the release's source archive. With
+thread-safe PHP on Linux, that compile stops with an error, because the Linux
+builds don't support thread safety yet.
 [Building from source](from-source.md) lists what that needs.
 
 The ready-made builds carry their own copies of PlutoBook and its libraries, so
