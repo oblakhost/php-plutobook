@@ -27,5 +27,6 @@ below; `detail` is human-readable text such as `HTTP 404`. See
 | `tls-error` | The TLS handshake or certificate check failed. |
 | `timeout` | The download took longer than `plutobook.http_timeout`, the document used up `plutobook.http_document_timeout`, or PHP's time limit passed. |
 | `network-error` | DNS, connection and other transfer failures, or a libcurl older than 7.68.0. |
+| `no-fonts` | No fonts are installed, so text is missing unless a web font covers it. The `url` is empty. See [Text is missing](../install/troubleshooting.md#text-is-missing). |
 
 The settings named here are described in [Configuration](configuration.md).

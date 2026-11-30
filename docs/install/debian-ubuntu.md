@@ -46,13 +46,41 @@ sudo add-apt-repository ppa:ondrej/php   # Ubuntu
 ## Docker
 
 The official `php` Docker images build their own PHP, so the deb packages don't
-install there. Use PIE in your Dockerfile, as
-[PIE's Docker instructions](https://github.com/php/pie/blob/HEAD/docs/usage.md#docker-installation)
-show, and install the fonts:
+install there. Add the extension to your image with PIE instead. The images come
+without fonts, which PlutoBook needs to draw text, and without `unzip`, which PIE
+needs to unpack the ready-made build:
 
-```sh
-apt-get update && apt-get install -y fontconfig-config fonts-dejavu-core
+```dockerfile
+FROM php:8.5-fpm
+
+# PIE and unzip are only needed while building. PlutoBook draws text with the
+# system's fonts, so the fonts stay in the image.
+RUN --mount=type=bind,from=ghcr.io/php/pie:bin,source=/pie,target=/usr/local/bin/pie \
+    export DEBIAN_FRONTEND=noninteractive; \
+    set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends unzip fontconfig-config fonts-dejavu-core; \
+    pie install --no-cache oblakhost/ext-plutobook; \
+    apt-get purge -y --auto-remove unzip; \
+    rm -rf /var/lib/apt/lists/*
 ```
+
+PIE runs from its own image only during the build, as
+[PIE's Docker instructions](https://github.com/php/pie/blob/HEAD/docs/usage.md#docker-installation)
+describe, so neither PIE nor `unzip` ends up in your image. Without fonts,
+`loadHtml()` shows a warning and text is missing from the PDF; see
+[Text is missing](troubleshooting.md#text-is-missing).
+
+Pick a non-thread-safe image. For PHP 8.2 to 8.5 that's every Debian-based
+image except the `-zts` ones, such as `php:8.5-cli`, `php:8.5-fpm` or
+`php:8.5-apache`. For PHP 8.6
+it's only `php:8.6-nts`, which has the CLI but not PHP-FPM or Apache: the other
+8.6 images are thread-safe, which the Linux builds don't support yet. There,
+`pie install` stops with "Thread-safe (ZTS) PHP is not supported on Linux yet".
+`php -i | grep 'Thread Safety'` shows `disabled` on a supported image.
+
+To try the extension without writing a Dockerfile, see
+[Try it](../index.md#try-it).
 
 The Alpine variants of the images use musl, so PIE compiles the extension there;
 see [Building from source](from-source.md).

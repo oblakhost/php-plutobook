@@ -44,6 +44,7 @@ static const struct {
     [PHP_PLUTOBOOK_ASSET_TLS_ERROR] = {"tls-error", "TLS or certificate error"},
     [PHP_PLUTOBOOK_ASSET_TIMEOUT] = {"timeout", "request timed out"},
     [PHP_PLUTOBOOK_ASSET_NETWORK_ERROR] = {"network-error", "network error"},
+    [PHP_PLUTOBOOK_ASSET_NO_FONTS] = {"no-fonts", "no fonts were found"},
 };
 
 // The extension table PlutoBook's own loaders use. Only SVG needs a type to be decoded;
@@ -477,8 +478,8 @@ static plutobook_resource_data_t *php_plutobook_read_asset(php_plutobook_documen
 	return result;
 }
 
-static void php_plutobook_record_skip(php_plutobook_document *doc, const char *url,
-                                      php_plutobook_asset_status status, const char *detail)
+void php_plutobook_record_skip(php_plutobook_document *doc, const char *url,
+                               php_plutobook_asset_status status, const char *detail)
 {
 	if (!doc->resource_errors) {
 		doc->resource_errors = zend_new_array(0);
