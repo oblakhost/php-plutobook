@@ -18,15 +18,22 @@ for name in "${inputs[@]}"; do
 done
 recipe=tools/windows-renderer
 engine=${CONTAINER_ENGINE:-docker}
-image="php-plutobook-mingw:$(sha256sum "$recipe/Containerfile" | cut -c1-16)"
+# The base image is pinned by a multi-architecture digest; name the host's platform so the
+# cross compiler never runs under emulation (see scripts/build-portable).
+case $(uname -m) in
+  x86_64) platform=linux/amd64 ;;
+  aarch64) platform=linux/arm64 ;;
+  *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+image="php-plutobook-mingw:$(sha256sum "$recipe/Containerfile" | cut -c1-16)-${platform#linux/}"
 if ! "$engine" image inspect "$image" >/dev/null 2>&1; then
-  "$engine" build -t "$image" -f "$recipe/Containerfile" "$recipe"
+  "$engine" build --platform "$platform" -t "$image" -f "$recipe/Containerfile" "$recipe"
 fi
 key=$(cat scripts/build-windows-renderer "$recipe"/* tools/portable/wraps/*.wrap tools/patches/*.patch \
   tools/portable/icu-keep.txt tools/sources.sha256 | sha256sum | cut -c1-16)
 if [[ ! -f $work/$key/renderer.zip ]]; then
   mkdir -p "$work/$key"
-  "$engine" run --rm --network=none --security-opt label=disable --user "$(id -u):$(id -g)" \
+  "$engine" run --rm --platform "$platform" --network=none --security-opt label=disable --user "$(id -u):$(id -g)" \
     -v "$root:/src:ro" -v "$work/$key:/work" -e JOBS -w /work "$image" \
     bash "/src/$recipe/build" "${inputs[@]}"
 fi
