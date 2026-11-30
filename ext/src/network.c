@@ -669,6 +669,9 @@ plutobook_resource_data_t *php_plutobook_fetch_remote(php_plutobook_document *do
 		}
 		break;
 	}
+	// The handle outlives this call, but its error buffer and callback data point into this
+	// frame. Reset drops them and keeps the open connections for the next asset.
+	curl_easy_reset(doc->http);
 	doc->network_ms += php_plutobook_now_ms() - started;
 	if (resource) {
 		doc->asset_bytes += download.size;
