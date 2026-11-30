@@ -5,6 +5,13 @@ A refused internal address does not hide the real outcome of a later address of 
 if (PHP_OS_FAMILY !== 'Linux' || !is_readable('/proc/self/maps')) {
     die('skip needs Linux network namespaces');
 }
+// libcurl 7.68.0 gives up on a host after its first refused address (Curl_connecthost() stops
+// when singleipconnect() reports the refused socket as success); 8.23.0 tries the next one.
+ob_start();
+(new ReflectionExtension('plutobook'))->info();
+if (preg_match('~libcurl/(\d+\.\d+\.\d+)~', (string) ob_get_clean(), $curl) && version_compare($curl[1], '8.0.0', '<')) {
+    die("skip libcurl $curl[1] does not try a host's next address after a refused one");
+}
 $hosts = tempnam(sys_get_temp_dir(), 'hosts');
 exec('unshare -Urmn sh -c ' . escapeshellarg('ip link set lo up && ip addr add 198.51.100.7/32 dev lo'
     . ' && mount --bind ' . escapeshellarg($hosts) . ' /etc/hosts') . ' 2>&1', $output, $status);
