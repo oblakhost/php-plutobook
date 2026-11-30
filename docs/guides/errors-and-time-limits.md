@@ -19,6 +19,12 @@ so the extension checks the limit each time PlutoBook loads a resource or writes
 part of the PDF. Once the limit has passed, rendering stops with PHP's usual
 `Maximum execution time` error, and shutdown functions still run.
 
+Images, stylesheets and fonts that weren't loaded yet when the limit passed are
+skipped, and `getResourceErrors()` lists each of them as `timeout`. The document
+remembers them as missing, so `toPdf()`, `writeToFile()` and `writeToStream()` on
+it throw `PlutoBook\Exception` until you call `loadHtml()` again. A shutdown
+function that still wants the PDF should load the HTML again first.
+
 Laying out the pages, before anything is written, can't be interrupted. If that
 runs past `max_execution_time` plus `hard_timeout` (a `php.ini` setting, 2 seconds
 by default), PHP ends the process. For very large documents, raise the limit with

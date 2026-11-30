@@ -519,6 +519,24 @@ plutobook_resource_data_t *php_plutobook_fetch_asset(void *closure, const char *
 			doc->bailed = true;
 		}
 		zend_end_try();
+	} else if (php_plutobook_timed_out() && !doc->bailed && !EG(exception) &&
+	           !php_plutobook_out_of_memory()) {
+		// Skipped because the time limit passed during an earlier asset. List it like that one.
+		status = PHP_PLUTOBOOK_ASSET_TIMEOUT;
+		snprintf(detail, sizeof(detail), "PHP time limit reached");
+		zend_try
+		{
+			php_plutobook_record_skip(doc, url, status, detail);
+		}
+		zend_catch
+		{
+			doc->bailed = true;
+		}
+		zend_end_try();
+	}
+	if (!resource && (doc->bailed || EG(exception) || php_plutobook_timed_out() ||
+	                  php_plutobook_out_of_memory())) {
+		doc->interrupted = true;
 	}
 	if (!resource) {
 		// PlutoBook prints this message to stderr; the document keeps the structured record.
