@@ -43,14 +43,22 @@ inputs=(a84dba6b92466a5aaae00ab375753333e8503d4d meson-1.12.1.tar.gz dejavu-font
 for version in "${versions[@]}"; do inputs+=("php-$version.tar.xz"); done
 for name in "${inputs[@]}"; do "$root/scripts/fetch-source" "$name" > /dev/null; done
 
-image="localhost/php-plutobook-portable:$(sha256sum "$root/tools/portable/Containerfile" | cut -c1-12)"
+# The base image is pinned by its multi-architecture digest. A store that holds several
+# architectures for that digest can hand back the wrong one, so name the host's platform
+# for the build and the run, and in the tag so an image of another architecture is not reused.
+case $(uname -m) in
+  x86_64) platform=linux/amd64 ;;
+  aarch64) platform=linux/arm64 ;;
+  *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+image="localhost/php-plutobook-portable:$(sha256sum "$root/tools/portable/Containerfile" | cut -c1-12)-${platform#linux/}"
 if ! "$engine" image inspect "$image" > /dev/null 2>&1; then
-  "$engine" build -t "$image" -f "$root/tools/portable/Containerfile" "$root/tools/portable"
+  "$engine" build --platform "$platform" -t "$image" -f "$root/tools/portable/Containerfile" "$root/tools/portable"
 fi
 
 work="$root/build/portable"
 mkdir -p "$work/root/.cache/sources" "$work/dist" "$work/home"
-args=(--rm --network=none --security-opt label=disable
+args=(--rm --platform "$platform" --network=none --security-opt label=disable
   -v "$root:/src:ro" -v "$work:/work" -v "$root/.cache/sources:/work/root/.cache/sources"
   -e HOME=/work/home -e PLUTOBOOK_RELEASE_VERSION -e JOBS)
 case ${engine##*/} in
