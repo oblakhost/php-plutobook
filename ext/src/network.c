@@ -3,6 +3,7 @@
 // PlutoBook's built-in fetcher, so every request follows the document's policy:
 // http/https only, allowed hosts on every hop, no internal addresses, bounded size and time.
 #include "binding.h"
+#include <ctype.h>
 #include <curl/curl.h>
 #ifdef PHP_WIN32
 #include <ws2tcpip.h>
@@ -347,21 +348,48 @@ static int64_t php_plutobook_now_ms(void)
 #endif
 }
 
+// The lowercased scheme of an absolute URL (RFC 3986: a letter, then letters, digits, "+",
+// "-" or "."), or "" when the URL has none. Read before parsing, so that a scheme libcurl
+// cannot parse, such as javascript:, or was built without, such as ftp:, reads the same.
+static void php_plutobook_url_scheme(const char *url, char *scheme, size_t size)
+{
+	size_t length = 0;
+	if (isalpha((unsigned char)*url)) {
+		while (isalnum((unsigned char)url[length]) || url[length] == '+' || url[length] == '-' ||
+		       url[length] == '.') {
+			length++;
+		}
+	}
+	if (url[length] != ':' || length >= size) {
+		length = 0;
+	}
+	for (size_t i = 0; i < length; i++) {
+		scheme[i] = (char)tolower((unsigned char)url[i]);
+	}
+	scheme[length] = '\0';
+}
+
 // Check the scheme, the host allowlist and https downgrades for a request or redirect target.
 static php_plutobook_asset_status php_plutobook_check_target(php_plutobook_document *doc,
                                                              const char *target, bool redirected,
                                                              bool *secure, char *detail,
                                                              size_t detail_size)
 {
-	char *scheme = NULL, *host = NULL;
+	char *scheme = NULL, *host = NULL, written[32];
 	php_plutobook_asset_status status = PHP_PLUTOBOOK_ASSET_INVALID_URL;
-	if (php_plutobook_url_parts(target, &scheme, &host)) {
+	php_plutobook_url_scheme(target, written, sizeof(written));
+	if (*written && strcmp(written, "http") && strcmp(written, "https")) {
+		status = redirected ? PHP_PLUTOBOOK_ASSET_REDIRECT_ERROR
+		                    : PHP_PLUTOBOOK_ASSET_UNSUPPORTED_SCHEME;
+		snprintf(detail, detail_size, "%s%s: URL", redirected ? "redirect to a " : "", written);
+	} else if (!php_plutobook_url_parts(target, &scheme, &host)) {
+		if (redirected) {
+			status = PHP_PLUTOBOOK_ASSET_REDIRECT_ERROR;
+			snprintf(detail, detail_size, "malformed redirect target");
+		}
+	} else {
 		bool https = !strcasecmp(scheme, "https");
-		if (!https && strcasecmp(scheme, "http")) {
-			status = redirected ? PHP_PLUTOBOOK_ASSET_REDIRECT_ERROR
-			                    : PHP_PLUTOBOOK_ASSET_UNSUPPORTED_SCHEME;
-			snprintf(detail, detail_size, "%s%s: URL", redirected ? "redirect to a " : "", scheme);
-		} else if (redirected && *secure && !https) {
+		if (redirected && *secure && !https) {
 			status = PHP_PLUTOBOOK_ASSET_REDIRECT_ERROR;
 			snprintf(detail, detail_size, "redirect from https to http");
 		} else if (!php_plutobook_host_allowed(doc->allowed_hosts, host)) {

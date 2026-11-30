@@ -47,6 +47,9 @@ $route = static fn (string $path): array => match ($path) {
     '/redirect/away' => ['302 Found', ['Location' => $away], ''],
     '/redirect/loop' => ['302 Found', ['Location' => '/redirect/loop'], ''],
     '/redirect/ftp' => ['302 Found', ['Location' => 'ftp://127.0.0.1/dot.png'], ''],
+    '/redirect/file' => ['302 Found', ['Location' => 'file:///etc/hostname'], ''],
+    '/redirect/javascript' => ['302 Found', ['Location' => 'javascript:alert(1)'], ''],
+    '/redirect/custom' => ['302 Found', ['Location' => 'plutobook-test://127.0.0.1/dot.png'], ''],
     '/redirect/downgrade' => ['302 Found', ['Location' => 'http://127.0.0.1:1/img/dot.png'], ''],
     default => ['404 Not Found', ['Content-Type' => 'text/plain'], 'not found'],
 };
