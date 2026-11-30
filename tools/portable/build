@@ -68,12 +68,31 @@ step() {
   fi
 }
 
-# Build a part of the stack again when its function or one of its input files changes. The
-# architecture is part of the key, so a cache restored from another one is rebuilt.
+# The packages installed in this image. The Containerfile pins the base image, but dnf
+# resolves the toolchain's versions when the image is built, so a rebuilt image can carry
+# another compiler under the same Containerfile.
+image_packages=$(rpm -qa --qf '%{NEVRA}\n' | LC_ALL=C sort | sha256sum | cut -c1-16)
+
+# The pins of the archives named in $1, so a part is rebuilt when an archive it unpacks is
+# pinned to new contents under the same name, as PlutoBook's commit archive would be.
+pins() {
+  local sum url
+  while read -r sum url; do
+    if [[ $sum =~ ^[0-9a-f]{64}$ && $1 == *"${url##*/}"* ]]; then
+      echo "$sum ${url##*/}"
+    fi
+  done < "$root/tools/sources.sha256"
+}
+
+# Build a part of the stack again when its function, one of its input files, an archive it
+# names, the common flags or the image's packages change. The architecture is part of the
+# key too, so a cache restored from another architecture or image is rebuilt.
 part() {
-  local name=$1 key
+  local name=$1 code key
   shift
-  key=$({ uname -m; declare -f "$name" bundle unpack icu_trim; cat "$root/tools/portable/Containerfile" "$@"; } | sha256sum | cut -c1-16)
+  code=$(declare -f "$name" bundle unpack icu_trim)
+  key=$({ uname -m; echo "$image_packages $cflags"; echo "$code"; pins "$code"
+    cat "$root/tools/portable/Containerfile" "$@"; } | sha256sum | cut -c1-16)
   if [[ -f "$stack/$name.key" && $(< "$stack/$name.key") == "$key" ]]; then
     echo "== $name (up to date)"
     return
