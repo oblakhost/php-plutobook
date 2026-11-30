@@ -36,6 +36,30 @@ $document->loadHtml(
 $document->writeToFile('invoice-42.pdf');
 ```
 
+## Try it
+
+With Docker, this one command installs the extension in a throwaway PHP container
+and writes `hello.pdf` to your current folder. It takes about 20 seconds and
+leaves nothing installed.
+
+```sh
+docker run --rm -i php:8.5-cli bash -es > hello.pdf <<'EOF'
+{
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -qq
+  apt-get install -y -qq unzip fontconfig-config fonts-dejavu-core
+  curl -fsSL -o /usr/local/bin/pie https://github.com/php/pie/releases/latest/download/pie.phar
+  chmod +x /usr/local/bin/pie
+  pie install oblakhost/ext-plutobook
+} >&2
+php -d display_errors=stderr -r '
+  $document = new PlutoBook\Document();
+  $document->loadHtml("<h1>Hello from PlutoBook</h1><p>This PDF was made inside PHP.</p>");
+  echo $document->toPdf();
+'
+EOF
+```
+
 ## Features
 
 - **Runs inside PHP.** Install the extension and render. Nothing else to run or call.
@@ -63,6 +87,31 @@ PECL. It downloads a ready-made build for your PHP when there is one, and compil
 from source when there isn't. Every
 [release](https://github.com/oblakhost/php-plutobook/releases/latest) also has deb
 and rpm packages if you'd rather use your system's package manager.
+
+On Linux, PlutoBook draws text with the fonts installed on the system, so install
+at least one font package. Without fonts, `loadHtml()` shows a warning, because
+text would be missing from the PDF.
+
+In Docker, start from an official `php` image. They come without fonts, and PIE
+needs `unzip` while it installs:
+
+```dockerfile
+FROM php:8.5-fpm
+
+# PIE and unzip are only needed while building. PlutoBook draws text with the
+# system's fonts, so the fonts stay in the image.
+RUN --mount=type=bind,from=ghcr.io/php/pie:bin,source=/pie,target=/usr/local/bin/pie \
+    export DEBIAN_FRONTEND=noninteractive; \
+    set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends unzip fontconfig-config fonts-dejavu-core; \
+    pie install --no-cache oblakhost/ext-plutobook; \
+    apt-get purge -y --auto-remove unzip; \
+    rm -rf /var/lib/apt/lists/*
+```
+
+Use a PHP 8.5 or older image, or `php:8.6-nts`: the other PHP 8.6 images are
+thread-safe, which the Linux builds don't support yet.
 
 All platforms below support PHP 8.2 to 8.6. Linux builds cover x86_64 and arm64
 (aarch64), and Windows builds cover x64.
@@ -283,6 +332,7 @@ them, for example `file:///assets/missing.png` rather than the path on the serve
 | `tls-error` | The TLS handshake or certificate check failed. |
 | `timeout` | The download took longer than `plutobook.http_timeout`, the document used up `plutobook.http_document_timeout`, or PHP's time limit passed. |
 | `network-error` | DNS, connection and other transfer failures, or a libcurl older than 7.68.0. |
+| `no-fonts` | No fonts are installed, so text is missing unless a web font covers it. The `url` is empty. |
 
 </details>
 

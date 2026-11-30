@@ -52,6 +52,10 @@ See [HTML and CSS](../guides/html-and-css.md),
 [Local images, stylesheets and fonts](../guides/local-files.md) and
 [Images and fonts from the web](../guides/remote-files.md).
 
+If the system has no fonts, the first call in each PHP process shows a warning, and
+every call adds a `no-fonts` entry to `getResourceErrors()`. See
+[Text is missing](../install/troubleshooting.md#text-is-missing).
+
 ## Document::toPdf()
 
 Renders the document and returns the PDF as a string.

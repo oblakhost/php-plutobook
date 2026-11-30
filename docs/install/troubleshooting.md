@@ -28,11 +28,25 @@ No fonts are installed. Install Fontconfig and a font package such as DejaVu; se
 [Fonts](other-linux.md#fonts). On Windows, check that `FONTCONFIG_FILE` and
 `FONTCONFIG_PATH` aren't pointing somewhere unexpected.
 
+The extension checks for fonts on the first `loadHtml()` in each PHP process.
+When it finds none, it shows this warning once per process:
+
+```text
+Warning: PlutoBook\Document::loadHtml(): No fonts were found, so text will be
+missing from the PDF unless a web font covers it. Install Fontconfig and a font
+package such as DejaVu
+```
+
+`getResourceErrors()` then lists `no-fonts` after every load, so code that treats
+missing resources as an error stops here too. Text set in a web font loaded with
+`@font-face` still appears. Restart PHP-FPM after installing fonts, because each
+process looks for fonts only once.
+
 ## The first PDF in each PHP process is slow
 
 The Linux build brings its own Fontconfig, which can't use the system's font
 cache: its cache format (version 12) is different. So each PHP process scans the
-font folders on its first PDF, unless it can save its own cache, for example in
+font folders on its first `loadHtml()`, unless it can save its own cache, for example in
 `/var/cache/fontconfig` when running as root or in the PHP user's home folder. The
 scan took 15 ms with 38 fonts and 120 ms with 263 fonts on AlmaLinux 10.
 

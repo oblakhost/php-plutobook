@@ -19,6 +19,34 @@ $document->loadHtml(
 $document->writeToFile('invoice-42.pdf');
 ```
 
+## Try it
+
+With Docker, this one command installs the extension in a throwaway PHP container
+and writes `hello.pdf` to your current folder. It takes about 20 seconds and
+leaves nothing installed.
+
+```sh
+docker run --rm -i php:8.5-cli bash -es > hello.pdf <<'EOF'
+{
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -qq
+  apt-get install -y -qq unzip fontconfig-config fonts-dejavu-core
+  curl -fsSL -o /usr/local/bin/pie https://github.com/php/pie/releases/latest/download/pie.phar
+  chmod +x /usr/local/bin/pie
+  pie install oblakhost/ext-plutobook
+} >&2
+php -d display_errors=stderr -r '
+  $document = new PlutoBook\Document();
+  $document->loadHtml("<h1>Hello from PlutoBook</h1><p>This PDF was made inside PHP.</p>");
+  echo $document->toPdf();
+'
+EOF
+```
+
+The PDF arrives on the container's output and the install log on its error output,
+so nothing needs a shared folder. To add the extension to your own image, see
+[Docker](install/debian-ubuntu.md#docker).
+
 ## Features
 
 - **Runs inside PHP.** Install the extension and render. Nothing else to run or call.

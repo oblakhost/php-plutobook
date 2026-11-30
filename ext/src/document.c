@@ -216,6 +216,64 @@ PHP_METHOD(PlutoBook_Document, __construct)
 	plutobook_set_custom_resource_fetcher(doc->book, php_plutobook_fetch_asset, doc);
 }
 
+#define PHP_PLUTOBOOK_PROBE_PIXELS 64
+
+// Draws one letter and looks for ink. PlutoBook leaves out text it has no font for, without
+// an error, so on a system without fonts (such as the official php container images) a PDF
+// would come out without its text.
+static bool php_plutobook_probe_fonts(void)
+{
+	static const char html[] = "<p style=\"margin:0;font:40px sans-serif\">H</p>";
+	const plutobook_page_size_t size = {72, 72};
+	const plutobook_page_margins_t margins = PLUTOBOOK_PAGE_MARGINS_NONE;
+	plutobook_t *book = plutobook_create(size, margins, PLUTOBOOK_MEDIA_TYPE_PRINT);
+	plutobook_canvas_t *canvas = plutobook_image_canvas_create(
+	    PHP_PLUTOBOOK_PROBE_PIXELS, PHP_PLUTOBOOK_PROBE_PIXELS, PLUTOBOOK_IMAGE_FORMAT_A8);
+	// A probe that cannot run says nothing about fonts.
+	bool found = true;
+	if (book && canvas && plutobook_load_html(book, html, sizeof(html) - 1, "", "", "")) {
+		plutobook_render_document(book, canvas);
+		plutobook_canvas_flush(canvas);
+		const unsigned char *pixels = plutobook_image_canvas_get_data(canvas);
+		const int stride = plutobook_image_canvas_get_stride(canvas);
+		found = !pixels;
+		for (int y = 0; !found && y < PHP_PLUTOBOOK_PROBE_PIXELS; y++) {
+			const unsigned char *row = pixels + (size_t)y * stride;
+			for (int x = 0; !found && x < PHP_PLUTOBOOK_PROBE_PIXELS; x++) {
+				found = row[x] != 0;
+			}
+		}
+	}
+	if (canvas) {
+		plutobook_canvas_destroy(canvas);
+	}
+	if (book) {
+		plutobook_destroy(book);
+	}
+	return found;
+}
+
+// PlutoBook loads its fonts once per process, so one probe answers for the whole process.
+// Every load records the problem; the warning, for people who never check, is shown once.
+static void php_plutobook_check_fonts(php_plutobook_document *doc)
+{
+	static int fonts = -1;
+	static bool warned = false;
+	if (fonts < 0) {
+		fonts = php_plutobook_probe_fonts();
+	}
+	if (fonts) {
+		return;
+	}
+	php_plutobook_record_skip(doc, "", PHP_PLUTOBOOK_ASSET_NO_FONTS, "");
+	if (!warned && !EG(exception)) {
+		warned = true;
+		php_error_docref(NULL, E_WARNING,
+		                 "No fonts were found, so text will be missing from the PDF unless a web "
+		                 "font covers it. Install Fontconfig and a font package such as DejaVu");
+	}
+}
+
 PHP_METHOD(PlutoBook_Document, loadHtml)
 {
 	zend_string *html, *base = NULL, *css = NULL, *document_root = NULL;
@@ -316,7 +374,9 @@ PHP_METHOD(PlutoBook_Document, loadHtml)
 	if (!doc->loaded) {
 		php_plutobook_fail_because("PlutoBook could not load the HTML document",
 		                           php_plutobook_renderer_detail());
+		return;
 	}
+	php_plutobook_check_fonts(doc);
 }
 
 #define PHP_PLUTOBOOK_STREAM_CLOSED "the destination stream was closed during rendering"

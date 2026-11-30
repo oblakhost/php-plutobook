@@ -55,6 +55,8 @@ typedef enum {
 	PHP_PLUTOBOOK_ASSET_TLS_ERROR,
 	PHP_PLUTOBOOK_ASSET_TIMEOUT,
 	PHP_PLUTOBOOK_ASSET_NETWORK_ERROR,
+	// Not a resource: the renderer found no font, so text is left out (see document.c).
+	PHP_PLUTOBOOK_ASSET_NO_FONTS,
 } php_plutobook_asset_status;
 
 #ifdef PHP_WIN32
@@ -141,6 +143,8 @@ const char *php_plutobook_relative_path(const zend_string *root, const char *pat
 zend_string *php_plutobook_virtual_base(zend_string *root, zend_string *base);
 const char *php_plutobook_mime_from_path(const char *path, size_t length);
 plutobook_resource_data_t *php_plutobook_fetch_asset(void *closure, const char *url);
+void php_plutobook_record_skip(php_plutobook_document *doc, const char *url,
+                               php_plutobook_asset_status status, const char *detail);
 
 bool php_plutobook_network_startup(void);
 void php_plutobook_network_shutdown(void);
