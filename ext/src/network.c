@@ -35,6 +35,8 @@ typedef struct {
 	bool total_limited;
 	bool document_limited;
 	char blocked_address[INET6_ADDRSTRLEN];
+	// The scheme of the response's Location header as sent, or "".
+	char location_scheme[32];
 } php_plutobook_download;
 
 // The libcurl loaded at run time can be older than the headers. EL8's libcurl 7.61.1 has
@@ -369,6 +371,30 @@ static void php_plutobook_url_scheme(const char *url, char *scheme, size_t size)
 	scheme[length] = '\0';
 }
 
+// Note the scheme of the Location header as sent. libcurl before 7.85 resolves a target written
+// without "//", such as javascript:alert(1), as a path below the current URL.
+static size_t php_plutobook_header(char *line, size_t size, size_t count, void *closure)
+{
+	php_plutobook_download *download = closure;
+	const size_t length = size * count;
+	static const char name[] = "location:";
+	if (length > sizeof(name) - 1 && !strncasecmp(line, name, sizeof(name) - 1)) {
+		size_t start = sizeof(name) - 1;
+		while (start < length && (line[start] == ' ' || line[start] == '\t')) {
+			start++;
+		}
+		// Enough for the longest scheme php_plutobook_url_scheme() accepts and its colon.
+		char value[sizeof(download->location_scheme) + 1];
+		const size_t copied =
+		    length - start < sizeof(value) - 1 ? length - start : sizeof(value) - 1;
+		memcpy(value, line + start, copied);
+		value[copied] = '\0';
+		php_plutobook_url_scheme(value, download->location_scheme,
+		                         sizeof(download->location_scheme));
+	}
+	return length;
+}
+
 // Check the scheme, the host allowlist and https downgrades for a request or redirect target.
 static php_plutobook_asset_status php_plutobook_check_target(php_plutobook_document *doc,
                                                              const char *target, bool redirected,
@@ -459,6 +485,8 @@ static bool php_plutobook_configure(CURL *curl, const char *target,
 	curl_easy_setopt(curl, CURLOPT_TIMEOUT_MS, timeout_ms);
 	curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, timeout_ms);
 	curl_easy_setopt(curl, CURLOPT_MAXFILESIZE_LARGE, (curl_off_t)download->limit);
+	curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, php_plutobook_header);
+	curl_easy_setopt(curl, CURLOPT_HEADERDATA, download);
 	curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, php_plutobook_receive);
 	curl_easy_setopt(curl, CURLOPT_WRITEDATA, download);
 	curl_easy_setopt(curl, CURLOPT_OPENSOCKETFUNCTION, php_plutobook_open_socket);
@@ -619,6 +647,7 @@ plutobook_resource_data_t *php_plutobook_fetch_remote(php_plutobook_document *do
 		char error[CURL_ERROR_SIZE] = "";
 		download.size = 0;
 		download.too_large = download.blocked = download.interrupted = false;
+		download.location_scheme[0] = '\0';
 		if (!php_plutobook_configure(doc->http, target, &download, (long)remaining, error)) {
 			snprintf(detail, detail_size,
 			         "libcurl refused to limit the transfer to http and https");
@@ -647,6 +676,13 @@ plutobook_resource_data_t *php_plutobook_fetch_remote(php_plutobook_document *do
 			if (hop >= PLUTOBOOK_G(http_max_redirects)) {
 				snprintf(detail, detail_size, "more than " ZEND_LONG_FMT " redirects",
 				         PLUTOBOOK_G(http_max_redirects));
+				*status = PHP_PLUTOBOOK_ASSET_REDIRECT_ERROR;
+				break;
+			}
+			// Judge the scheme as sent: older libcurl turns javascript:x into an http URL.
+			const char *sent = download.location_scheme;
+			if (*sent && strcmp(sent, "http") && strcmp(sent, "https")) {
+				snprintf(detail, detail_size, "redirect to a %s: URL", sent);
 				*status = PHP_PLUTOBOOK_ASSET_REDIRECT_ERROR;
 				break;
 			}
