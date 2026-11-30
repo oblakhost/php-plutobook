@@ -53,7 +53,8 @@ jobs:
       # Build trees, PHP builds and package test images outgrow the runner's free disk.
       - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
       # The static renderer stack takes the longest. tools/portable/build checks each part
-      # against its inputs and the architecture, so an older cache only saves what matches.
+      # against its inputs, the archives it unpacks, the common flags, the image's packages
+      # and the architecture, so an older cache restored here only saves what matches.
       - uses: actions/cache@v4
         with:
           path: |
