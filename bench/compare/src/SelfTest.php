@@ -131,6 +131,13 @@ final class SelfTest
         $this->same(round(2 / 3, 4), $result['words'], 'word score of an amount with two digits swapped');
         $this->same(['72,00'], $result['missingWords'], 'the amount with swapped digits is listed');
 
+        $fee = $render('negative-fee', '<p>Fee -72,00 deposit 10,00 EUR</p>');
+        $deposit = $render('negative-deposit', '<p>Fee 72,00 deposit -10,00 EUR</p>');
+        $result = Fidelity::check($deposit, $fee);
+        $this->same(1.0, $result['text'], 'moving a minus sign keeps every character');
+        $this->same(0.6, $result['words'], 'moving a minus sign changes both amounts');
+        $this->same(['-72,00', '10,00'], $result['missingWords'], 'both original amounts are missing');
+
         $words = 'Hosting renewal for cedar-studio.example, twelve months from the date of this invoice';
         $line = $render('line', "<p>$words</p>");
         $wrapped = $render('wrapped', "<p style=\"width: 22mm\">$words</p>");

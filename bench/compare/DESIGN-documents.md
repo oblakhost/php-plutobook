@@ -143,8 +143,8 @@ The page fails, even if it runs, when:
   Chrome's own PDFs into fragments, which penalised spacing rather than
   missing text. Characters in any order miss an amount with two digits
   swapped (27,00 for 72,00), so RESULTS.md also lists a word score: whole
-  words as a multiset, joined across line-end hyphens and compared without
-  hyphens. Line wrapping and column order don't count against it; the docs
+  words as a multiset. Hyphens between letters are ignored across line breaks
+  and within a line. Numeric signs stay with their amounts. The docs
   page keeps the character score for the reason above. For the three
   billing fixtures, `scripts/test-invoice` compares PlutoBook's words with
   the references by text and position on every CI run.

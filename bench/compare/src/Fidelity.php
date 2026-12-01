@@ -55,8 +55,8 @@ final class Fidelity
      * The share of the reference's words that also appear in $pdf, from 0 to 1: the words pdftotext
      * separates at whitespace, compared as a multiset. Each word keeps its characters in order, so a
      * changed amount (27,00 for 72,00), a misspelled word or one split by stray spaces lowers it. Line
-     * wrapping and the order of columns and blocks don't, and neither do hyphens, so a word hyphenated
-     * at the end of a line matches it unbroken. Where text lands is the layout score's job.
+     * wrapping and the order of columns and blocks don't. Hyphens between letters are ignored so a
+     * word hyphenated at a line end matches it unbroken. Numeric signs are part of the amount.
      */
     public static function words(string $pdf, string $reference): float
     {
@@ -81,12 +81,11 @@ final class Fidelity
         return array_count_values($characters === false ? [] : $characters);
     }
 
-    /** @return array<string, int> each word and how often it occurs, without hyphens */
+    /** @return array<string, int> each word and how often it occurs */
     private static function tokens(string $text): array
     {
-        // Hyphen-minus, soft hyphen and hyphen: a line may end in any of them.
-        $joined = preg_replace('/(?<=\w)[-\x{AD}\x{2010}]\n(?=\w)/u', '', $text) ?? $text;
-        $words = preg_split('/\s+/u', preg_replace('/[-\x{AD}\x{2010}]/u', '', $joined) ?? '', -1, PREG_SPLIT_NO_EMPTY);
+        $joined = preg_replace('/(?<=\p{L})[-\x{AD}\x{2010}]\n?(?=\p{L})/u', '', $text) ?? $text;
+        $words = preg_split('/\s+/u', $joined, -1, PREG_SPLIT_NO_EMPTY);
 
         return array_count_values($words === false ? [] : $words);
     }
