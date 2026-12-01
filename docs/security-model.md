@@ -31,7 +31,7 @@ Templates often contain user data, so the extension is strict by default.
   IPv6 addresses that contain an IPv4 address are judged by that IPv4 address:
   IPv4-mapped (::ffff:0:0/96), NAT64 (64:ff9b::/96, and 64:ff9b:1::/48 for local
   use), 6to4 (2002::/16) and Teredo (2001::/32). Local-use NAT64 addresses are
-  only understood in the /96 layout; any other layout is refused.
+  only understood in the /96 layout; any other layout is refused. Added in 1.3.1.
   The check uses the address actually connected to, so DNS tricks don't get
   around it. An administrator can allow them with `plutobook.allow_private_addresses`.
 

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Load each portable module into the oldest and the newest patch release of its PHP branch
 # and render a page with text there, in the official PHP images with the pinned DejaVu fonts.
+# Each run also interrupts loadHtml() at memory_limit and checks that no asset folder stays
+# open (tools/packages/check-patch-release).
 # Usage: scripts/test-patch-releases [MINOR...]     (default: every branch below)
 #
 # The modules are compiled against the newest patch release's headers. A module must not

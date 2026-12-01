@@ -35,6 +35,22 @@ grep -Fxq 'Posle nedostupne slike' "$run/missing.txt"
 # Tabular figures, ligatures and localized forms must stay copyable and searchable.
 "$php" "${php_args[@]}" "$root/tests/integration/text-extraction.php" "$fonts/share/fonts" "$run"
 python3 "$root/tests/integration/inspect-text.py" "$run/text.pdf"
+# The billing fixtures must match their Chromium references word for word, page by page,
+# within a millimetre. Swapping two digits of an amount keeps every character, so the
+# comparison must still reject it.
+invoices="$root/tests/fixtures/invoices"
+"$php" "${php_args[@]}" "$root/tests/integration/billing-fixtures.php" "$run"
+pairs=()
+for reference in "$invoices"/*.pdf; do pairs+=("$run/$(basename "$reference")" "$reference"); done
+python3 "$root/tests/integration/compare-billing.py" "${pairs[@]}"
+sed '0,/72,00/s//27,00/' "$invoices/usd-hosting-renewal.html" > "$run/swapped-amount.html"
+"$php" "${php_args[@]}" "$root/tests/integration/billing-fixtures.php" "$run" "$run/swapped-amount.html"
+if python3 "$root/tests/integration/compare-billing.py" "$run/swapped-amount.pdf" \
+    "$invoices/usd-hosting-renewal.pdf" 2> "$run/swapped-amount.txt"; then
+  echo "compare-billing.py accepted 27,00 in place of 72,00" >&2
+  exit 1
+fi
+grep -Fq "reference word '72,00'" "$run/swapped-amount.txt"
 "$php" "${php_args[@]}" "$root/tests/integration/memory.php" "$run/invoice.html" > "$run/memory.json"
 
 source "$root/scripts/private-fpm.sh"

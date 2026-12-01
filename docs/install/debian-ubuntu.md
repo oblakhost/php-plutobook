@@ -67,8 +67,8 @@ RUN --mount=type=bind,from=ghcr.io/php/pie:bin,source=/pie,target=/usr/local/bin
 
 PIE runs from its own image only during the build, as
 [PIE's Docker instructions](https://github.com/php/pie/blob/HEAD/docs/usage.md#docker-installation)
-describe, so neither PIE nor `unzip` ends up in your image. Without fonts,
-`loadHtml()` shows a warning and text is missing from the PDF; see
+describe, so neither PIE nor `unzip` ends up in your image. Without fonts, text
+is missing from the PDF, and `loadHtml()` shows a warning (added in 1.3.1); see
 [Text is missing](troubleshooting.md#text-is-missing).
 
 Pick a non-thread-safe image. For PHP 8.2 to 8.5 that's every Debian-based

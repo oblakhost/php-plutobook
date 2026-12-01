@@ -28,8 +28,9 @@ No fonts are installed. Install Fontconfig and a font package such as DejaVu; se
 [Fonts](other-linux.md#fonts). On Windows, check that `FONTCONFIG_FILE` and
 `FONTCONFIG_PATH` aren't pointing somewhere unexpected.
 
-The extension checks for fonts on the first `loadHtml()` in each PHP process.
-When it finds none, it shows this warning once per process:
+The extension checks for fonts on the first `loadHtml()` in each PHP process
+(added in 1.3.1; older versions write the PDF without a warning). When it finds
+none, it shows this warning once per process:
 
 ```text
 Warning: PlutoBook\Document::loadHtml(): No fonts were found, so text will be
@@ -65,3 +66,11 @@ Install the rpm package instead of using PIE. See
 PlutoBook prints one for each image, stylesheet or font it skips. See
 [Missing images and fonts](../guides/missing-resources.md) to find out why each one
 was skipped.
+
+## The error log has `WARNING: Unable to load image` lines
+
+PlutoBook read the file but couldn't decode it, so it is missing from the PDF.
+`getResourceErrors()` doesn't list these. Check that the file really is a PNG,
+JPEG, WebP or SVG image and isn't damaged, for example by opening it in an image
+viewer. `Unable to load font` means the same for a web font. See
+[What the list doesn't cover](../guides/missing-resources.md#what-the-list-doesnt-cover).

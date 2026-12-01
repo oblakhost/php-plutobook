@@ -1,10 +1,11 @@
 name: Extension checks
 # Pushes to master always run. A push during a release stops that release
 # (release.yml gives up when master has moved on), so the new push's own run must
-# release instead; skipping docs-only pushes would leave nothing to release.
-# Other branches run through their pull request, which tests the merge with
-# master; a push trigger there would run the same matrix twice. Docs-only pull
-# requests skip this workflow, and a branch without one can be run by hand.
+# release instead; skipping docs-only pushes would leave nothing to release, and
+# nothing would publish the docs. Other branches run through their pull request,
+# which tests the merge with master; a push trigger there would run the same
+# matrix twice. Docs-only pull requests skip this workflow, and a branch without
+# one can be run by hand.
 on:
   push:
     branches: [master]
@@ -97,3 +98,14 @@ jobs:
     uses: ./.github/workflows/release.yml
     # The publish job signs with the organization's GPG_PRIVATE_KEY and GPG_PASSPHRASE.
     secrets: inherit
+
+  # The docs site describes the latest release, so it is published after the release job:
+  # once the release is out, or when none was due. A failed or delayed release keeps the
+  # previous docs.
+  docs:
+    needs: release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/docs.yml

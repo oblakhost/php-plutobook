@@ -1,17 +1,17 @@
 name: Documentation
+# The site describes the latest release. Pull requests build it. toolchains.yml calls this
+# workflow to publish it, only after the release job has passed for a push to master: once
+# the release is out, or when no release was due. When the checks fail or a release is
+# delayed, the previous docs stay up.
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'docs/**'
-      - 'website/**'
-      - '.github/workflows/docs.yml'
+  workflow_call:
   pull_request:
     paths:
       - 'docs/**'
       - 'website/**'
+      - 'README.md'
+      - 'INSTALL.md'
       - '.github/workflows/docs.yml'
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,25 +23,44 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    outputs:
+      publish: ${{ steps.publish.outputs.publish }}
     defaults:
       run:
         working-directory: website
     steps:
       - uses: actions/checkout@v4
+      # Publish only the newest commit on master. After a newer push, that push's run
+      # releases what this commit holds and then publishes the docs.
+      - id: publish
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        run: |
+          tip=$(git ls-remote origin refs/heads/master | cut -f1)
+          if [ "$tip" = "$GITHUB_SHA" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "master has moved on to $tip; that run publishes the docs"
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      # The build fails on broken links and anchors (docusaurus.config.js).
       - run: npm ci
+      # "Added in X.Y.Z" notes may name the next release on a pull request, but only
+      # released versions once the site is published.
+      - run: node scripts/check-versions.mjs ${{ steps.publish.outputs.publish == 'true' && '--released' || '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+      # The build fails on broken links and anchors (docusaurus.config.js).
       - run: npm run build
-      - if: github.event_name != 'pull_request'
+      - if: steps.publish.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: website/build
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     permissions:
       pages: write

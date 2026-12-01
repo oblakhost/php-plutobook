@@ -141,7 +141,13 @@ The page fails, even if it runs, when:
   "Ra?un", and ignores wrapping and letter spacing. Words were tried first,
   but `pdftotext` splits letter-spaced capitals and joined Arabic letters in
   Chrome's own PDFs into fragments, which penalised spacing rather than
-  missing text.
+  missing text. Characters in any order miss an amount with two digits
+  swapped (27,00 for 72,00), so RESULTS.md also lists a word score: whole
+  words as a multiset. Hyphens between letters are ignored across line breaks
+  and within a line. Numeric signs stay with their amounts. The docs
+  page keeps the character score for the reason above. For the three
+  billing fixtures, `scripts/test-invoice` compares PlutoBook's words with
+  the references by text and position on every CI run.
 - **Found while building:** PlutoBook 0.20 draws no CSS gradients and only
   one background layer, and glyphs from OpenType substitutions (ligatures,
   contextual and localised forms, tabular figures) extract as "�". The

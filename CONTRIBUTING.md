@@ -14,6 +14,11 @@
   on initialization failure, callback failure and destruction. Use explicit
   byte lengths for PDFs, handle short writes and preserve stream exceptions.
   Route asset access through the binding's loading policy and PHP restrictions.
+- Don't allocate through PHP while holding a file or folder handle that nothing
+  else will close. Patch releases older than the pinned ones bail out of the
+  allocation that passes `memory_limit`, skipping ordinary cleanup. Open the
+  handle after the last allocation and hand it straight to its owner, or close it
+  in a `zend_catch` before calling `zend_bailout()` again.
 - Release binaries are compiled against the newest patch release of each PHP
   branch and must load on its oldest. Keep to functions every patch release
   exports, and avoid PHP's inline `smart_str` helpers: since PHP 8.2.35, 8.3.36,
@@ -46,7 +51,11 @@ a local SVG logo, Serbian Latin and Cyrillic text, and pinned DejaVu fonts.
 The fixture scripts select a private Fontconfig file for repeatable output.
 The same command renders `tests/fixtures/text/extraction.html` and checks that
 `pdftotext` returns tabular figures, ligatures, localized letters and
-right-to-left text as written. `scripts/build-plutobook` applies
+right-to-left text as written. It renders the three billing fixtures in
+`tests/fixtures/invoices` and compares them with their Chromium reference PDFs:
+the same pages, and every word with the same text on the same page within 1 mm
+of the reference. A copy with two digits of an amount swapped must fail that
+comparison. `scripts/build-plutobook` applies
 `tools/patches/plutobook-0.21.0-text-clusters.patch` for that; the release builds
 apply every PlutoBook patch in `tools/patches`.
 
@@ -233,8 +242,10 @@ absence of run paths.
 images of the oldest patch release of its branch, the last one before
 `smart_str_ferealloc()` and the pinned newest one, and renders a page in each.
 Full RELRO makes PHP resolve every symbol at load time, so a module that needs
-anything an older patch release lacks fails there. It needs network access for
-the images.
+anything an older patch release lacks fails there. It also interrupts
+`loadHtml()` at each allocation with `memory_limit` and PHP's tracked allocator,
+and checks that freeing the document closes every asset folder it opened.
+It needs network access for the images.
 
 ### deb and rpm packages
 
@@ -259,8 +270,21 @@ in `website/sidebars.js`. Follow the plain, short style of the existing pages.
 
 To preview the site, run `npm ci` and `npm start` in `website/`. `npm run build`
 fails on broken links and anchors. The Documentation workflow
-(`.github/workflows/docs.yml`) builds every pull request that touches `docs/` or
-`website/` and deploys `master` to GitHub Pages.
+(`.github/workflows/docs.yml`) builds every pull request that touches `docs/`,
+`website/`, the README or INSTALL.md.
+
+The site describes the latest release, while `master` already describes the next
+one. When a change adds or changes behavior that users can see, say which release
+brings it: "Added in 1.3.1." or "Changed in 1.3.1: … before." Name the version
+semantic-release will give it: the next patch for `fix:`, the next minor for
+`feat:` (see [Release](#release)). `node scripts/check-versions.mjs` in `website/`
+accepts released versions and the next one. After the release job of a push to
+master has passed, because the release is out or none was due, the Extension checks
+workflow calls the Documentation workflow to publish the site. Its `--released`
+check uses the GitHub CLI to verify that every note names a published stable
+GitHub Release. A tag can already exist while its packages are still uploading.
+To publish again without a new push, re-run the `docs` job of the latest Extension
+checks run on master.
 
 ## Release
 
@@ -308,6 +332,9 @@ A successful push to master then calls the reusable release workflow
    (`scripts/sign-release`): every rpm with rpmsign, and `SHA256SUMS` over all
    assets as `SHA256SUMS.asc`. Only then does semantic-release tag, and its GitHub
    plugin uploads to a draft release before publishing it.
+
+When the release workflow has passed, the Extension checks workflow publishes the
+documentation site (see [Documentation](#documentation)).
 
 The source archive embeds the version in `ext/release-version.h`. The binding
 reports this version in release builds and a development version in a checkout.

@@ -76,7 +76,7 @@ EOF
 - **Safe by default.** No network access, and no files outside the folders you
   pass in, unless you allow it.
 - **Tells you what's missing.** `getResourceErrors()` lists every image, font or
-  stylesheet that couldn't be loaded, and why.
+  stylesheet it couldn't read or download, and why.
 - **Ready-made builds.** For PHP 8.2 to 8.6 on Linux (x86_64 and arm64) and Windows
   (x64), plus deb and rpm packages.
 
@@ -137,7 +137,7 @@ folder and turns it on. Your PHP must be non-thread-safe:
 
 1. **Install `unzip` and some fonts.** PIE unpacks its downloads with `unzip`.
    PlutoBook draws text with the fonts installed on the system; without any,
-   `loadHtml()` warns you and the PDF has no text.
+   the PDF has no text, and `loadHtml()` warns you (added in 1.3.1).
 
    ```sh
    sudo apt install unzip fontconfig-config fonts-dejavu-core   # Debian, Ubuntu
@@ -509,7 +509,8 @@ absolute URLs inside files that get redirected.
 ### Missing images and fonts
 
 If an image, stylesheet or font can't be loaded, it is left out and the rest of
-the page still renders. `getResourceErrors()` tells you what was skipped:
+the page still renders. `getResourceErrors()` tells you which ones couldn't be
+read or downloaded:
 
 ```php
 $document->writeToFile('invoice.pdf');
@@ -522,9 +523,16 @@ foreach ($document->getResourceErrors() as $error) {
 
 Check the list after rendering, because fonts and background images load while
 the PDF is written. It covers the latest `loadHtml()` and any rendering since,
-with each resource listed once. To treat missing assets as an error, throw when
+with each resource listed once. To treat missing files as an error, throw when
 the list isn't empty. With a document root, URLs are reported as the document sees
 them, for example `file:///assets/missing.png` rather than the path on the server.
+
+The list can't see inside the files it reads. A damaged image, a file that isn't
+really an image, broken SVG or a font PlutoBook can't read is left out of the PDF
+too, with only a `WARNING: Unable to load image …` line on stderr. So an empty
+list means every file was found and read, not that every one made it into the
+PDF. If images come from uploads or other places you don't control, check them
+when you accept them, for example with `getimagesize()`.
 
 <details>
 <summary>All reasons</summary>
@@ -543,15 +551,15 @@ them, for example `file:///assets/missing.png` rather than the path on the serve
 | `empty` | A zero-byte file or response. |
 | `too-large` | The file or response is larger than `plutobook.max_asset_size`, or would take the document past `plutobook.max_total_asset_size`. |
 | `permission-denied` | PHP can't read the file. |
-| `read-error` | Reading the file, or handing it to PlutoBook, failed, for example because another program on Windows holds the file without sharing it. |
+| `read-error` | Reading the file, or handing it to PlutoBook, failed, for example because another program on Windows holds the file without sharing it. Changed in 1.3.1: such a file was `verification-failed` before. |
 | `host-not-allowed` | The host, or a redirect's host, isn't in `allowedHosts`. |
-| `blocked-address` | The host resolved to an internal address, and no other address of the host connected. |
+| `blocked-address` | The host resolved to an internal address, and no other address of the host connected. Changed in 1.3.1. |
 | `http-error` | The final response status isn't 2xx. |
-| `redirect-error` | Too many redirects, a redirect from https to http, or a redirect to a malformed URL or to any scheme other than http and https, such as `file:` or `javascript:`. |
+| `redirect-error` | Too many redirects, a redirect from https to http, or a redirect to a malformed URL or to any scheme other than http and https, such as `file:` or `javascript:`. Changed in 1.3.1: those schemes were `invalid-url` before. |
 | `tls-error` | The TLS handshake or certificate check failed. |
 | `timeout` | The download took longer than `plutobook.http_timeout`, the document used up `plutobook.http_document_timeout`, or PHP's time limit passed. |
 | `network-error` | DNS, connection and other transfer failures, or a libcurl older than 7.68.0. |
-| `no-fonts` | No fonts are installed, so text is missing unless a web font covers it. The `url` is empty. |
+| `no-fonts` | No fonts are installed, so text is missing unless a web font covers it. The `url` is empty. Added in 1.3.1. |
 
 </details>
 

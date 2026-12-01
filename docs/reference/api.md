@@ -54,7 +54,7 @@ See [HTML and CSS](../guides/html-and-css.md),
 
 If the system has no fonts, the first call in each PHP process shows a warning, and
 every call adds a `no-fonts` entry to `getResourceErrors()`. See
-[Text is missing](../install/troubleshooting.md#text-is-missing).
+[Text is missing](../install/troubleshooting.md#text-is-missing). Added in 1.3.1.
 
 ## Document::toPdf()
 
@@ -77,17 +77,19 @@ If rendering fails halfway, the file or stream can hold a partial PDF. See
 
 ## Document::getResourceErrors()
 
-Returns the images, stylesheets and fonts that were skipped. Each `loadHtml()`
-clears the list and rendering adds to it, with each resource listed once, as
-`['url' => string, 'reason' => string, 'detail' => string]`. See
-[Missing images and fonts](../guides/missing-resources.md) and
-[Resource errors](resource-errors.md).
+Returns the images, stylesheets and fonts that couldn't be read or downloaded.
+Each `loadHtml()` clears the list and rendering adds to it, with each resource
+listed once, as `['url' => string, 'reason' => string, 'detail' => string]`.
+A file that was read but that PlutoBook couldn't decode, such as a damaged image,
+is left out of the PDF without an entry. See
+[Missing images and fonts](../guides/missing-resources.md#what-the-list-doesnt-cover)
+and [Resource errors](resource-errors.md).
 
 ## PlutoBook\Exception
 
 Thrown when rendering or writing fails, or when you render a document whose
 last load or render was cut short by a time limit before all its resources
-loaded (call `loadHtml()` again). It extends `RuntimeException`, and its
+loaded (call `loadHtml()` again; added in 1.3.1). It extends `RuntimeException`, and its
 message says what went wrong when that is known. Exceptions thrown by a PHP stream
 wrapper reach your code unchanged. See
 [Errors and time limits](../guides/errors-and-time-limits.md).
