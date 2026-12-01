@@ -52,17 +52,37 @@ jobs:
       - uses: actions/checkout@v4
       # Build trees, PHP builds and package test images outgrow the runner's free disk.
       - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-      # The static renderer stack takes the longest. tools/portable/build checks each part
-      # against its inputs, the archives it unpacks, the common flags, the image's packages
-      # and the architecture, so an older cache restored here only saves what matches.
-      - uses: actions/cache@v4
+      # The static renderer stack and the five PHP builds take the longest. tools/portable/build
+      # checks each part and each PHP build against everything it came from, so an older cache
+      # restored here only saves what matches.
+      - id: cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             .cache/sources
             build/portable/root/.local/portable
-          key: portable-${{ matrix.arch }}-${{ hashFiles('tools/portable/**', 'tools/patches/**', 'tools/sources.sha256') }}
-          restore-keys: portable-${{ matrix.arch }}-
+            build/portable/root/.local/php
+          key: portable-${{ matrix.arch }}-${{ hashFiles('tools/portable/**', 'tools/patches/**', 'tools/sources.sha256', 'scripts/build-php') }}
+          restore-keys: |
+            portable-${{ matrix.arch }}-${{ hashFiles('tools/portable/**', 'tools/patches/**', 'tools/sources.sha256', 'scripts/build-php') }}-
+            portable-${{ matrix.arch }}-
       - run: scripts/build-portable
+      # Save right after the build, so a failing test later or a re-run still reuses it. The key
+      # also names the image's packages: the image is built afresh on each run, and when a newer
+      # toolchain rebuilds the stack, a key without it would match exactly and never be saved.
+      - id: saved
+        env:
+          ARCH: ${{ matrix.arch }}
+          INPUTS: ${{ hashFiles('tools/portable/**', 'tools/patches/**', 'tools/sources.sha256', 'scripts/build-php') }}
+        run: echo "key=portable-$ARCH-$INPUTS-$(cat build/portable/root/.local/portable/image-packages)" >> "$GITHUB_OUTPUT"
+      - if: steps.saved.outputs.key != steps.cache.outputs.cache-matched-key
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .cache/sources
+            build/portable/root/.local/portable
+            build/portable/root/.local/php
+          key: ${{ steps.saved.outputs.key }}
       # One module per PHP branch has to load on its oldest patch release as on its newest.
       - run: scripts/test-patch-releases
       - run: scripts/build-packages
