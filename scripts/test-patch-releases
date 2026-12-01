@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Load each portable module into the oldest and the newest patch release of its PHP branch
-# and render a page there, in the official PHP images.
+# and render a page with text there, in the official PHP images with the pinned DejaVu fonts.
 # Usage: scripts/test-patch-releases [MINOR...]     (default: every branch below)
 #
 # The modules are compiled against the newest patch release's headers. A module must not
@@ -27,6 +27,9 @@ branches=(
   "8.6|nts|8.6.0|"
 )
 pinned=$(sed -nE 's|.*/php-([0-9.]+)\.tar\.xz$|\1|p' "$root/tools/sources.sha256")
+# The official images have no fonts. Mount the pinned DejaVu fonts, as an install has fonts.
+fonts="$root/build/portable/patch-release-fonts"
+"$root/scripts/stage-test-fonts" "$fonts"
 
 selected=("$@")
 mkdir -p "$logs"
@@ -44,7 +47,8 @@ for branch in "${branches[@]}"; do
   for release in $(printf '%s\n' "$oldest" $before "$newest" | sort -uV); do
     printf '%-26s ' "php$minor module, PHP $release"
     if "$engine" run --rm --quiet --security-opt label=disable -v "$module:/module/plutobook.so:ro" \
-        -v "$root/tools/packages:/tools:ro" "docker.io/library/php:$release-$suffix" \
+        -v "$root/tools/packages:/tools:ro" -v "$fonts/share/fonts/dejavu:/fonts:ro" \
+        "docker.io/library/php:$release-$suffix" \
         sh /tools/check-patch-release "$release" > "$logs/php$minor-$release.log" 2>&1; then
       tr '\n' ' ' < "$logs/php$minor-$release.log"
       echo
