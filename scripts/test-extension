@@ -7,7 +7,8 @@ source "$root/scripts/php-env.sh"
 # PLUTOBOOK_MODULE and PLUTOBOOK_TEST_FONTS select another build, such as a portable module.
 module=$(realpath -e "${PLUTOBOOK_MODULE:-$root/build/extension/$version/$flavor/modules/plutobook.so}")
 fonts=${PLUTOBOOK_TEST_FONTS:-$root/.local/plutobook/0.21.0}
-runner="$root/build/php/$version/$flavor/src/run-tests.php"
+# The installed copy, so a PHP build restored from a cache works without its build tree.
+runner="$prefix/lib/php/build/run-tests.php"
 reports="$root/artifacts/unit/$version/$flavor"
 mkdir -p "$reports"
 report=$(mktemp -d "$reports/run.XXXXXX")
