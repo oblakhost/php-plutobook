@@ -13,3 +13,5 @@ export PATH="$prefix/bin:$prefix/sbin:$PATH"
 export TEST_PHP_EXECUTABLE="$php"
 export COMPOSER_HOME="$root/.cache/composer/home" COMPOSER_CACHE_DIR="$root/.cache/composer/cache"
 export TMPDIR="$root/build/php/$version/$flavor/tmp"
+# A PHP build restored from a cache comes without its build tree.
+mkdir -p "$TMPDIR"

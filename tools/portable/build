@@ -72,6 +72,8 @@ step() {
 # resolves the toolchain's versions when the image is built, so a rebuilt image can carry
 # another compiler under the same Containerfile.
 image_packages=$(rpm -qa --qf '%{NEVRA}\n' | LC_ALL=C sort | sha256sum | cut -c1-16)
+# portable.yml names the saved cache after it, so a newer toolchain gets a cache of its own.
+echo "$image_packages" > "$stack/image-packages"
 
 # The pins of the archives named in $1, so a part is rebuilt when an archive it unpacks is
 # pinned to new contents under the same name, as PlutoBook's commit archive would be.
@@ -100,6 +102,22 @@ part() {
   rm -f "$stack/$name.key"
   step "$name" "$name"
   echo "$key" > "$stack/$name.key"
+}
+
+# Build one PHP release, or keep the cached build when nothing it came from changed: the
+# architecture, the image's packages, scripts/build-php and the release's pinned archive.
+# The tests take run-tests.php from the installed prefix, so the build tree isn't needed.
+php_release() {
+  local version=$1 prefix="$root/.local/php/$1/nts" key
+  key=$({ uname -m; echo "$image_packages"; cat "$root/scripts/build-php"
+    grep -F "/php-$version.tar.xz" "$root/tools/sources.sha256"; } | sha256sum | cut -c1-16)
+  if [[ -f "$prefix.key" && $(< "$prefix.key") == "$key" && -x "$prefix/bin/php" ]]; then
+    echo "== php-$version (up to date)"
+    return
+  fi
+  rm -f "$prefix.key"
+  step "php-$version" "$root/scripts/build-php" "$version" nts
+  echo "$key" > "$prefix.key"
 }
 
 unpack() {
@@ -523,7 +541,7 @@ find "$dist" -mindepth 1 -maxdepth 1 ! -name linux ! -name el8 -exec rm -rf {} +
 cp -R "$stack/licenses" "$dist/licenses"
 if [[ -n $release ]]; then release_sources; fi
 for version in "${versions[@]}"; do
-  step "php-$version" "$root/scripts/build-php" "$version" nts
+  php_release "$version"
   for variant in linux el8; do
     step "module-$version-$variant" module "$version" "$variant"
     install_module "$version" "$variant"
