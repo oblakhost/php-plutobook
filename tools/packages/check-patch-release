@@ -1,6 +1,7 @@
 #!/bin/sh
 # Runs in an official PHP image (scripts/test-patch-releases) with a portable module at
-# /module/plutobook.so. Checks that this exact PHP release loads it and renders a PDF.
+# /module/plutobook.so. Checks that this exact PHP release loads it and renders a PDF, and
+# that a memory_limit error during loadHtml() leaves no asset folder open.
 set -eu
 release=$1
 # The image has no fonts or Fontconfig files. A real install has fonts, so the pinned DejaVu
@@ -34,3 +35,45 @@ case $out in
   "PHP $release, "*" byte PDF") ;;
   *) echo "expected a single line starting with PHP $release"; exit 1 ;;
 esac
+
+# Releases before the delayed memory errors bail out of the allocation that passes
+# memory_limit, skipping ordinary cleanup. USE_TRACKED_ALLOC checks every allocation against
+# the limit, so raising it two bytes at a time interrupts loadHtml() at each allocation in
+# turn. After each interruption, freeing the document must close every folder it opened.
+mkdir -p /tmp/assets/sub
+cat > /tmp/interrupt.php <<'PHP'
+<?php
+[, $mode, $offset] = $argv;
+$open = static fn (): int => count(array_filter(glob('/proc/self/fd/*'),
+    static fn (string $fd): bool => str_starts_with((string) @readlink($fd), '/tmp/assets')));
+$doc = new PlutoBook\Document();
+$doc->loadHtml('<p>warm up</p>', 'file:///tmp/assets/sub/', documentRoot: 'file:///tmp/assets/');
+$doc = new PlutoBook\Document();
+$reserve = str_repeat('x', 1 << 20);
+register_shutdown_function(static function () use (&$reserve, &$doc, $open): void {
+    $reserve = null; // Room for this function after a memory_limit error.
+    $doc = null;
+    echo 'open folders: ', $open(), "\n";
+});
+ini_set('memory_limit', (string) (memory_get_usage() + (int) $offset));
+$doc->loadHtml('<p>x</p>', 'file:///tmp/assets/sub/', documentRoot: $mode === 'root' ? 'file:///tmp/assets/' : null);
+echo "completed\n";
+PHP
+interrupted=0
+for mode in base root; do
+  offset=0 seen=0
+  while [ "$offset" -le 4096 ]; do
+    # A fatal error exits with 255; the output decides.
+    out=$(USE_ZEND_ALLOC=0 USE_TRACKED_ALLOC=1 php -n -d extension=/module/plutobook.so /tmp/interrupt.php "$mode" "$offset" 2>&1) || true
+    case $out in
+      *"open folders: 0") ;;
+      *) echo "$mode load, memory_limit at usage + $offset bytes:"; echo "$out"; exit 1 ;;
+    esac
+    case $out in
+      completed*) [ "$seen" = 1 ] && break ;;
+      *) seen=1 interrupted=$((interrupted + 1)) ;;
+    esac
+    offset=$((offset + 2))
+  done
+done
+echo "$interrupted interrupted loads closed their folders"

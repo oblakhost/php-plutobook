@@ -210,22 +210,37 @@ void php_plutobook_close_directory(php_plutobook_directory directory)
 #endif
 }
 
-zend_string *php_plutobook_asset_root(zend_string *base, php_plutobook_directory *directory,
-                                      uint32_t arg)
+#define PHP_PLUTOBOOK_ROOT_ERROR                                                                   \
+	"must be a file:/// URL ending in / for an accessible local directory"
+
+// Resolve base to the canonical path of a local directory. Nothing is opened yet: see
+// php_plutobook_pin_root().
+zend_string *php_plutobook_asset_root(zend_string *base, uint32_t arg)
 {
 	const char *url = ZSTR_VAL(base);
 	char resolved[MAXPATHLEN];
 	if (ZSTR_LEN(base) && strlen(url) == ZSTR_LEN(base) && !strpbrk(url, "?#") &&
 	    url[ZSTR_LEN(base) - 1] == '/' &&
 	    php_plutobook_resolve_file(url, NULL, resolved) == PHP_PLUTOBOOK_ASSET_OK) {
-		*directory = php_plutobook_open_directory(resolved);
-		if (*directory != PHP_PLUTOBOOK_INVALID_DIRECTORY) {
-			return zend_string_init(resolved, strlen(resolved), 0);
-		}
+		return zend_string_init(resolved, strlen(resolved), 0);
 	}
-	zend_argument_value_error(
-	    arg, "must be a file:/// URL ending in / for an accessible local directory");
+	zend_argument_value_error(arg, PHP_PLUTOBOOK_ROOT_ERROR);
 	return NULL;
+}
+
+// Open the directory a resolved root names. Until its owner holds the handle, the caller must
+// not allocate, or must close the handle in a zend_catch (php_plutobook_virtual_base): PHP
+// releases before the delayed memory errors bail out of an allocation at memory_limit, and
+// the unwinding would skip the close.
+bool php_plutobook_pin_root(const zend_string *root, php_plutobook_directory *directory,
+                            uint32_t arg)
+{
+	*directory = php_plutobook_open_directory(ZSTR_VAL(root));
+	if (*directory == PHP_PLUTOBOOK_INVALID_DIRECTORY) {
+		zend_argument_value_error(arg, PHP_PLUTOBOOK_ROOT_ERROR);
+		return false;
+	}
+	return true;
 }
 
 // A normalized drive root or filesystem root ends in a slash. Other roots must match
@@ -246,16 +261,20 @@ const char *php_plutobook_relative_path(const zend_string *root, const char *pat
 
 // The base URL PlutoBook sees in documentRoot mode: the base directory's path below the
 // root, percent-encoded per segment, as a file URL whose "/" is the document root.
-zend_string *php_plutobook_virtual_base(zend_string *root, zend_string *base)
+static zend_string *php_plutobook_build_virtual_base(zend_string *root, zend_string *base)
 {
 	if (!base) {
 		return zend_string_init("file:///", sizeof("file:///") - 1, 0);
 	}
+	zend_string *resolved = php_plutobook_asset_root(base, 2);
 	php_plutobook_directory directory = PHP_PLUTOBOOK_INVALID_DIRECTORY;
-	zend_string *resolved = php_plutobook_asset_root(base, &directory, 2);
-	if (!resolved) {
+	if (!resolved || !php_plutobook_pin_root(resolved, &directory, 2)) {
+		if (resolved) {
+			zend_string_release(resolved);
+		}
 		return NULL;
 	}
+	// Only checks that the base is an accessible directory, as without documentRoot.
 	php_plutobook_close_directory(directory);
 	const char *relative = php_plutobook_relative_path(root, ZSTR_VAL(resolved));
 	if (!relative) {
@@ -287,6 +306,26 @@ zend_string *php_plutobook_virtual_base(zend_string *root, zend_string *base)
 	zend_string_release(resolved);
 	*end = '\0';
 	return zend_string_truncate(url, (size_t)(end - ZSTR_VAL(url)), false);
+}
+
+// Called with documentRoot already pinned, so its errors come before baseUrl's. That handle
+// stays the caller's, but a bailout while this allocates closes it first.
+zend_string *php_plutobook_virtual_base(zend_string *root, zend_string *base,
+                                        php_plutobook_directory pinned)
+{
+	// Volatile: written inside zend_try and read after it.
+	zend_string *volatile url = NULL;
+	zend_try
+	{
+		url = php_plutobook_build_virtual_base(root, base);
+	}
+	zend_catch
+	{
+		php_plutobook_close_directory(pinned);
+		zend_bailout();
+	}
+	zend_end_try();
+	return url;
 }
 
 static php_plutobook_asset_status php_plutobook_scheme(const char *url)

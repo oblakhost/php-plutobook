@@ -140,10 +140,12 @@ static inline size_t php_plutobook_asset_bytes_left(const php_plutobook_document
 bool php_plutobook_page_options(zend_string *paper, zend_string *orientation, zend_string *margins,
                                 plutobook_page_size_t *size, plutobook_page_margins_t *insets);
 void php_plutobook_close_directory(php_plutobook_directory directory);
-zend_string *php_plutobook_asset_root(zend_string *base, php_plutobook_directory *directory,
-                                      uint32_t arg);
+zend_string *php_plutobook_asset_root(zend_string *base, uint32_t arg);
+bool php_plutobook_pin_root(const zend_string *root, php_plutobook_directory *directory,
+                            uint32_t arg);
 const char *php_plutobook_relative_path(const zend_string *root, const char *path);
-zend_string *php_plutobook_virtual_base(zend_string *root, zend_string *base);
+zend_string *php_plutobook_virtual_base(zend_string *root, zend_string *base,
+                                        php_plutobook_directory pinned);
 const char *php_plutobook_mime_from_path(const char *path, size_t length);
 plutobook_resource_data_t *php_plutobook_fetch_asset(void *closure, const char *url);
 void php_plutobook_record_skip(php_plutobook_document *doc, const char *url,

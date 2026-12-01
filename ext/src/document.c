@@ -338,20 +338,29 @@ PHP_METHOD(PlutoBook_Document, loadHtml)
 		RETURN_THROWS();
 	}
 	// The asset root confines file reads. With documentRoot it is also the virtual URL root,
-	// and PlutoBook resolves URLs against the base directory's path below it.
+	// and PlutoBook resolves URLs against the base directory's path below it. From pinning the
+	// directory until the document takes it, see php_plutobook_pin_root.
 	const bool local_base = base && !remote_base;
 	php_plutobook_directory directory = PHP_PLUTOBOOK_INVALID_DIRECTORY;
 	zend_string *root = NULL, *virtual_base = NULL;
 	if (document_root) {
-		root = php_plutobook_asset_root(document_root, &directory, 4);
-		virtual_base = root ? php_plutobook_virtual_base(root, base) : NULL;
+		root = php_plutobook_asset_root(document_root, 4);
+		if (root && php_plutobook_pin_root(root, &directory, 4)) {
+			virtual_base = php_plutobook_virtual_base(root, base, directory);
+			if (!virtual_base) {
+				php_plutobook_close_directory(directory);
+			}
+		}
 		if (root && !virtual_base) {
-			php_plutobook_close_directory(directory);
 			zend_string_release(root);
 			root = NULL;
 		}
 	} else if (local_base) {
-		root = php_plutobook_asset_root(base, &directory, 2);
+		root = php_plutobook_asset_root(base, 2);
+		if (root && !php_plutobook_pin_root(root, &directory, 2)) {
+			zend_string_release(root);
+			root = NULL;
+		}
 	}
 	if ((local_base || document_root) && !root) {
 		if (allowed) {

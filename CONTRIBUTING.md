@@ -14,6 +14,11 @@
   on initialization failure, callback failure and destruction. Use explicit
   byte lengths for PDFs, handle short writes and preserve stream exceptions.
   Route asset access through the binding's loading policy and PHP restrictions.
+- Don't allocate through PHP while holding a file or folder handle that nothing
+  else will close. Patch releases older than the pinned ones bail out of the
+  allocation that passes `memory_limit`, skipping ordinary cleanup. Open the
+  handle after the last allocation and hand it straight to its owner, or close it
+  in a `zend_catch` before calling `zend_bailout()` again.
 - Release binaries are compiled against the newest patch release of each PHP
   branch and must load on its oldest. Keep to functions every patch release
   exports, and avoid PHP's inline `smart_str` helpers: since PHP 8.2.35, 8.3.36,
@@ -233,8 +238,10 @@ absence of run paths.
 images of the oldest patch release of its branch, the last one before
 `smart_str_ferealloc()` and the pinned newest one, and renders a page in each.
 Full RELRO makes PHP resolve every symbol at load time, so a module that needs
-anything an older patch release lacks fails there. It needs network access for
-the images.
+anything an older patch release lacks fails there. It also interrupts
+`loadHtml()` at each allocation with `memory_limit` and PHP's tracked allocator,
+and checks that freeing the document closes every asset folder it opened.
+It needs network access for the images.
 
 ### deb and rpm packages
 

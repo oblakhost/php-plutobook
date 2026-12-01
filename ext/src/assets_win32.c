@@ -152,6 +152,8 @@ static php_plutobook_asset_status php_plutobook_win_open(HANDLE parent, const ch
 
 // Check open_basedir against the final name of the handle that supplies the bytes. Use PHP's
 // active Windows code page and reject a lossy conversion before passing the path to PHP.
+// PHP's check allocates, and releases before the delayed memory errors bail out of an
+// allocation at memory_limit. The caller owns the handle, so close it before unwinding.
 static bool php_plutobook_win_basedir(HANDLE handle)
 {
 	if (!PG(open_basedir) || !*PG(open_basedir)) {
@@ -167,8 +169,22 @@ static bool php_plutobook_win_basedir(HANDLE handle)
 		return false;
 	}
 	wchar_t *roundtrip = php_win32_cp_any_to_w(local);
-	bool allowed =
-	    roundtrip && !wcscmp(roundtrip, path + 4) && !php_check_open_basedir_ex(local, 0);
+	// Volatile: written inside zend_try and read after it.
+	volatile bool allowed = false;
+	if (roundtrip && !wcscmp(roundtrip, path + 4)) {
+		zend_try
+		{
+			allowed = !php_check_open_basedir_ex(local, 0);
+		}
+		zend_catch
+		{
+			free(roundtrip);
+			free(local);
+			CloseHandle(handle);
+			zend_bailout();
+		}
+		zend_end_try();
+	}
 	free(roundtrip);
 	free(local);
 	return allowed;
