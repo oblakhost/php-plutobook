@@ -4,10 +4,19 @@
 pie install oblakhost/ext-plutobook
 ```
 
-That is all most setups need. [PIE](https://github.com/php/pie) is PHP's extension
-installer, the successor to PECL. Every
+PlutoBook for PHP is a PHP extension. You install it once on each server or
+container, and then every PHP app there can use it. [PIE](https://github.com/php/pie)
+is the PHP Foundation's installer for extensions, the successor to PECL;
+[Any platform: PIE](#any-platform-pie) shows how to get it. Every
 [release](https://github.com/oblakhost/php-plutobook/releases/latest) also has deb
 and rpm packages if you'd rather use your system's package manager.
+
+**Why not `composer require`?** Composer installs PHP code into your project's
+`vendor` folder. An extension is compiled code that PHP loads when it starts, so it
+has to be installed into PHP itself, and Composer can't do that. PIE is Composer
+for extensions: it is built on Composer, uses the same Packagist package, and can
+install the extensions your project's `composer.json` asks for; see
+[Composer projects](#composer-projects).
 
 ## Pick your platform
 
@@ -35,13 +44,44 @@ thread-safe PHP, such as FrankenPHP or the PHP 8.6 Docker images other than
 
 ## Any platform: PIE
 
-[PIE](https://github.com/php/pie) installs extensions for the PHP it runs with.
-Install PIE as its README describes, then run:
+[PIE](https://github.com/php/pie) installs extensions for the PHP it runs with. On
+Linux:
 
-```sh
-pie install oblakhost/ext-plutobook
-php --ri plutobook
-```
+1. Install `unzip`, which PIE uses to unpack its downloads, and fonts, which
+   PlutoBook needs to draw text ([other distributions](other-linux.md#fonts)):
+
+   ```sh
+   sudo apt install unzip fontconfig-config fonts-dejavu-core   # Debian, Ubuntu
+   sudo dnf install unzip fontconfig dejavu-sans-fonts          # Fedora, RHEL family
+   ```
+
+2. Get PIE. It is a single file; these commands put it in `/usr/local/bin`:
+
+   ```sh
+   curl -fL -o /tmp/pie.phar https://github.com/php/pie/releases/latest/download/pie.phar
+   sudo mv /tmp/pie.phar /usr/local/bin/pie
+   sudo chmod +x /usr/local/bin/pie
+   ```
+
+   PIE's [usage guide](https://github.com/php/pie/blob/HEAD/docs/usage.md#installing-pie)
+   also has packages for Fedora and Homebrew, standalone executables, and how to
+   verify the download.
+
+3. Install the extension, then restart PHP-FPM or your web server:
+
+   ```sh
+   pie install oblakhost/ext-plutobook
+   php --ri plutobook
+   ```
+
+   PIE may ask for your password, because PHP's folders usually belong to root.
+   If it says build tools are missing and offers to install them, you can answer
+   `N`: they are only needed to compile, and the ready-made build is already
+   compiled.
+
+On Windows, download `pie.phar` and run `php pie.phar install
+oblakhost/ext-plutobook`; see [Windows](windows.md). In Docker, see
+[Docker](debian-ubuntu.md#docker).
 
 PIE downloads a ready-made build for Linux (x86_64 or arm64, glibc 2.28 or newer,
 non-thread-safe PHP) and for Windows x64. With musl, or when you pass configure
@@ -63,6 +103,26 @@ shared address or in CI, give PIE a GitHub token through Composer's
 authentication, for example
 `COMPOSER_AUTH='{"github-oauth":{"github.com":"TOKEN"}}'`. PIE doesn't read
 `GITHUB_TOKEN`.
+
+## Composer projects
+
+Once the extension is installed, add it to your project's requirements:
+
+```sh
+composer require 'ext-plutobook:*'
+```
+
+Composer then refuses to install your project on a server that doesn't have the
+extension, so you find out during deployment instead of when the first PDF fails.
+
+On a new server or in CI, run `pie install` with no package name in your project
+folder, where `composer.json` and `composer.lock` are. PIE reads what the project
+requires and installs the extensions that are missing. It asks which package to
+use for each one; to answer in advance, for example in a script, use:
+
+```sh
+pie install --select plutobook=oblakhost/ext-plutobook
+```
 
 ## Check that it works
 

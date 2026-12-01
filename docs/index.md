@@ -21,9 +21,12 @@ $document->writeToFile('invoice-42.pdf');
 
 ## Try it
 
-With Docker, this one command installs the extension in a throwaway PHP container
-and writes `hello.pdf` to your current folder. It takes about 20 seconds and
-leaves nothing installed.
+Want to see it work before you install anything? With Docker, this command
+installs the extension in a throwaway PHP container and writes `hello.pdf` to your
+current folder. It takes about 20 seconds and leaves nothing installed.
+
+This is a quick demo, not the way to install. On your own server it takes one
+package or one `pie install`; see [Installation](install/index.md).
 
 ```sh
 docker run --rm -i php:8.5-cli bash -es > hello.pdf <<'EOF'

@@ -38,9 +38,13 @@ $document->writeToFile('invoice-42.pdf');
 
 ## Try it
 
-With Docker, this one command installs the extension in a throwaway PHP container
-and writes `hello.pdf` to your current folder. It takes about 20 seconds and
-leaves nothing installed.
+Want to see it work before you install anything? With Docker, this command
+installs the extension in a throwaway PHP container and writes `hello.pdf` to your
+current folder. It takes about 20 seconds and leaves nothing installed.
+
+> [!NOTE]
+> This is a quick demo, not the way to install. On your own server it takes one
+> package or one `pie install`; see [Installation](#installation).
 
 ```sh
 docker run --rm -i php:8.5-cli bash -es > hello.pdf <<'EOF'
@@ -78,22 +82,177 @@ EOF
 
 ## Installation
 
+PlutoBook for PHP is a PHP extension. You install it once on each server or
+container, and then every PHP app there can use it. The easiest way is
+[PIE](https://github.com/php/pie), the PHP Foundation's installer for extensions:
+
 ```sh
 pie install oblakhost/ext-plutobook
 ```
 
-[PIE](https://github.com/php/pie) is PHP's extension installer, the successor to
-PECL. It downloads a ready-made build for your PHP when there is one, and compiles
-from source when there isn't. Every
-[release](https://github.com/oblakhost/php-plutobook/releases/latest) also has deb
-and rpm packages if you'd rather use your system's package manager.
+Don't have PIE yet? [How to install](#how-to-install) shows how to get it, and the
+other ways to install: deb and rpm packages, cPanel, Docker and Windows.
 
-On Linux, PlutoBook draws text with the fonts installed on the system, so install
-at least one font package. Without fonts, text is missing from the PDF, and
-`loadHtml()` shows a warning (added in 1.3.1).
+> [!NOTE]
+> **Why not `composer require`?** Composer installs PHP code into your project's
+> `vendor` folder. An extension is compiled code that PHP loads when it starts, so
+> it has to be installed into PHP itself, and Composer can't do that. PIE is
+> Composer for extensions: it is built on Composer, uses the same
+> [Packagist package](https://packagist.org/packages/oblakhost/ext-plutobook), and
+> can install the extensions your project's `composer.json` asks for. See
+> **Composer projects** below.
 
-In Docker, start from an official `php` image. They come without fonts, and PIE
-needs `unzip` while it installs:
+### Which method to use
+
+| Platform | Versions | Install with |
+| --- | --- | --- |
+| ![Debian](https://img.shields.io/badge/Debian-A81D33?logo=debian&logoColor=white) | 12, 13 | [deb package](https://php.plutobook.dev/install/debian-ubuntu) or PIE |
+| ![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?logo=ubuntu&logoColor=white) | 22.04, 24.04 | [deb package](https://php.plutobook.dev/install/debian-ubuntu) or PIE |
+| ![RHEL, AlmaLinux, Rocky Linux](https://img.shields.io/badge/RHEL%20%C2%B7%20AlmaLinux%20%C2%B7%20Rocky-EE0000?logo=redhat&logoColor=white) | 8, 9, 10 | [rpm package](https://php.plutobook.dev/install/rhel), or PIE on 9 and 10 |
+| ![cPanel](https://img.shields.io/badge/cPanel-FF6C2C?logo=cpanel&logoColor=white) | EL 8, 9, 10; Ubuntu 22.04, 24.04 | [oblak-ea package](https://php.plutobook.dev/install/cpanel) |
+| ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) | official `php` images: 8.2 to 8.5, and `8.6-nts` | [PIE in your Dockerfile](https://php.plutobook.dev/install/debian-ubuntu#docker) |
+| ![Linux](https://img.shields.io/badge/Other%20Linux-FCC624?logo=linux&logoColor=black) | glibc 2.28 or newer | [PIE](https://php.plutobook.dev/install/other-linux) |
+| ![Windows](https://img.shields.io/badge/Windows-0078D4?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGgxMXYxMUgwem0xMyAwaDExdjExSDEzek0wIDEzaDExdjExSDB6bTEzIDBoMTF2MTFIMTN6Ii8+PC9zdmc+) | x64, thread-safe or not | [PIE](https://php.plutobook.dev/install/windows) |
+
+Every method supports PHP 8.2 to 8.6. The Linux builds cover x86_64 and arm64
+(aarch64), and the Windows builds cover x64. macOS isn't supported, and on Linux
+neither is thread-safe PHP yet, such as FrankenPHP or most PHP 8.6 Docker images.
+
+> [!TIP]
+> On Debian, Ubuntu, the RHEL family and cPanel, the packages are the least work:
+> your package manager installs the fonts too, turns the extension on for the CLI
+> and PHP-FPM, and removes it cleanly. PIE works everywhere else.
+
+### How to install
+
+Click a method to see its steps.
+
+<details open>
+<summary><b>PIE on Linux</b>: any distribution with glibc 2.28 or newer</summary>
+<br>
+
+PIE downloads the ready-made build for your PHP, copies it into PHP's extension
+folder and turns it on. Your PHP must be non-thread-safe:
+`php -i | grep 'Thread Safety'` shows `disabled`.
+
+1. **Install `unzip` and some fonts.** PIE unpacks its downloads with `unzip`.
+   PlutoBook draws text with the fonts installed on the system; without any,
+   the PDF has no text, and `loadHtml()` warns you (added in 1.3.1).
+
+   ```sh
+   sudo apt install unzip fontconfig-config fonts-dejavu-core   # Debian, Ubuntu
+   sudo dnf install unzip fontconfig dejavu-sans-fonts          # Fedora, RHEL family
+   ```
+
+2. **Get PIE.** It is a single file. These commands put it in `/usr/local/bin`:
+
+   ```sh
+   curl -fL -o /tmp/pie.phar https://github.com/php/pie/releases/latest/download/pie.phar
+   sudo mv /tmp/pie.phar /usr/local/bin/pie
+   sudo chmod +x /usr/local/bin/pie
+   ```
+
+3. **Install the extension.**
+
+   ```sh
+   pie install oblakhost/ext-plutobook
+   ```
+
+   PIE installs for the `php` command on your `PATH`; for another PHP, add
+   `--with-php-config=/usr/bin/php-config8.4`. It may ask for your password,
+   because PHP's folders usually belong to root. If it says build tools are
+   missing and offers to install them, you can answer `N`: they are only needed
+   to compile, and the ready-made build is already compiled.
+
+4. **Restart PHP-FPM or your web server**, then
+   [check that it works](#check-that-it-works).
+
+On a shared IP address or in CI, PIE can run into GitHub's limit of 60 anonymous
+requests an hour.
+[Give it a GitHub token](https://php.plutobook.dev/install#any-platform-pie) to
+avoid that.
+
+</details>
+
+<details>
+<summary><b>Debian and Ubuntu</b>: deb package</summary>
+<br>
+
+For Debian 12 and 13 and Ubuntu 22.04 and 24.04, with PHP from your distribution
+or from Ondřej Surý's repository. Each package is for one PHP version, such as
+`php8.4-plutobook` for PHP 8.4. It installs the fonts if they are missing and turns
+the extension on for the CLI, PHP-FPM and Apache.
+
+```sh
+php=$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')   # such as 8.4
+arch=$(dpkg --print-architecture)                                 # amd64 or arm64
+version=$(basename "$(curl -fsSLo /dev/null -w '%{url_effective}' https://github.com/oblakhost/php-plutobook/releases/latest)")
+curl -fLO "https://github.com/oblakhost/php-plutobook/releases/download/$version/php$php-plutobook_$version-1_$arch.deb"
+sudo apt install "./php$php-plutobook_$version-1_$arch.deb"
+sudo systemctl restart "php$php-fpm"   # if you use PHP-FPM
+```
+
+More in the [Debian and Ubuntu guide](https://php.plutobook.dev/install/debian-ubuntu).
+
+</details>
+
+<details>
+<summary><b>RHEL, AlmaLinux, Rocky Linux and CloudLinux</b>: rpm package</summary>
+<br>
+
+For versions 8, 9 and 10, with PHP from AppStream or Remi's repository. On version
+8, use the rpm rather than PIE: the system's libcurl is too old for downloading
+remote images and fonts, and the rpm brings its own.
+
+```sh
+el=$(rpm -E %rhel)                                             # 8, 9 or 10
+php=$(php -r 'echo PHP_MAJOR_VERSION, PHP_MINOR_VERSION;')     # such as 84
+arch=$(uname -m)                                               # x86_64 or aarch64
+version=$(basename "$(curl -fsSLo /dev/null -w '%{url_effective}' https://github.com/oblakhost/php-plutobook/releases/latest)")
+rpm=php-plutobook-$version-1.php$php.el$el.$arch.rpm
+curl -fLO "https://github.com/oblakhost/php-plutobook/releases/download/$version/$rpm"
+sudo rpm --import "https://github.com/oblakhost/php-plutobook/releases/download/$version/php-plutobook-signing-key.asc"
+rpm -K "$rpm"   # reports "digests signatures OK"
+sudo dnf install "./$rpm"
+sudo systemctl restart php-fpm
+```
+
+More in the [RHEL family guide](https://php.plutobook.dev/install/rhel).
+
+</details>
+
+<details>
+<summary><b>cPanel</b>: EasyApache 4 package</summary>
+<br>
+
+cPanel's PHP versions (`ea-php82` to `ea-php86`) live in `/opt/cpanel`, out of
+reach of the deb and rpm packages above, so they get their own:
+`oblak-ea-phpNN-plutobook`. Install one for each `ea-php` version your server runs.
+On AlmaLinux, Rocky Linux and CloudLinux:
+
+```sh
+php=84   # ea-php version: 82, 83, 84, 85 or 86
+el=$(rpm -E %rhel)
+version=$(basename "$(curl -fsSLo /dev/null -w '%{url_effective}' https://github.com/oblakhost/php-plutobook/releases/latest)")
+rpm=oblak-ea-php$php-plutobook-$version-1.el$el.x86_64.rpm
+curl -fLO "https://github.com/oblakhost/php-plutobook/releases/download/$version/$rpm"
+sudo rpm --import "https://github.com/oblakhost/php-plutobook/releases/download/$version/php-plutobook-signing-key.asc"
+rpm -K "$rpm"   # reports "digests signatures OK"
+sudo dnf install "./$rpm"
+```
+
+The [cPanel guide](https://php.plutobook.dev/install/cpanel) has the Ubuntu
+commands and explains what the package does for you, such as restarting PHP.
+
+</details>
+
+<details>
+<summary><b>Docker</b>: official <code>php</code> images</summary>
+<br>
+
+Add the extension to your image with PIE. The images come without fonts, which
+PlutoBook needs to draw text, and without `unzip`, which PIE needs to unpack the
+ready-made build:
 
 ```dockerfile
 FROM php:8.5-fpm
@@ -110,28 +269,88 @@ RUN --mount=type=bind,from=ghcr.io/php/pie:bin,source=/pie,target=/usr/local/bin
     rm -rf /var/lib/apt/lists/*
 ```
 
-Use a PHP 8.5 or older image, or `php:8.6-nts`: the other PHP 8.6 images are
-thread-safe, which the Linux builds don't support yet.
+PIE runs from its own image only during the build, so neither PIE nor `unzip` ends
+up in your image. It may print `You may need to run: apt-get install ... libtool`,
+which you can ignore: the ready-made build doesn't need compiling.
 
-All platforms below support PHP 8.2 to 8.6. Linux builds cover x86_64 and arm64
-(aarch64), and Windows builds cover x64.
+Pick a non-thread-safe image. For PHP 8.2 to 8.5 that's every Debian-based image
+except the `-zts` ones, such as `php:8.5-cli`, `php:8.5-fpm` or `php:8.5-apache`.
+For PHP 8.6 it's only `php:8.6-nts`, which has the CLI but not PHP-FPM or Apache.
+The Alpine images use musl, so PIE compiles the extension there; see
+**Alpine** below.
 
-| Platform | Versions | PHP from | Install with |
-| --- | --- | --- | --- |
-| ![Debian](https://img.shields.io/badge/Debian-A81D33?logo=debian&logoColor=white) | 12, 13 | Debian or [Surý's repository](https://deb.sury.org/) | [deb package](https://php.plutobook.dev/install/debian-ubuntu) or PIE |
-| ![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?logo=ubuntu&logoColor=white) | 22.04, 24.04 | Ubuntu or [Surý's PPA](https://launchpad.net/~ondrej/+archive/ubuntu/php) | [deb package](https://php.plutobook.dev/install/debian-ubuntu) or PIE |
-| ![RHEL, AlmaLinux, Rocky Linux](https://img.shields.io/badge/RHEL%20%C2%B7%20AlmaLinux%20%C2%B7%20Rocky-EE0000?logo=redhat&logoColor=white) | 8, 9, 10 | AppStream or [Remi's repository](https://rpms.remirepo.net/) | [rpm package](https://php.plutobook.dev/install/rhel), or PIE on 9 and 10 |
-| ![cPanel](https://img.shields.io/badge/cPanel-FF6C2C?logo=cpanel&logoColor=white) | EL 8, 9, 10; Ubuntu 22.04, 24.04 | EasyApache 4 (`ea-php82` to `ea-php86`) | [oblak-ea package](https://php.plutobook.dev/install/cpanel) |
-| ![Linux](https://img.shields.io/badge/Other%20Linux-FCC624?logo=linux&logoColor=black) | glibc 2.28 or newer | any non-thread-safe build | [PIE](https://php.plutobook.dev/install/other-linux) |
-| ![Windows](https://img.shields.io/badge/Windows-0078D4?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTAgMGgxMXYxMUgwem0xMyAwaDExdjExSDEzek0wIDEzaDExdjExSDB6bTEzIDBoMTF2MTFIMTN6Ii8+PC9zdmc+) | x64 | thread-safe or not | [PIE](https://php.plutobook.dev/install/windows) |
+</details>
 
-Thread-safe PHP, such as FrankenPHP or most PHP 8.6 Docker images, isn't
-supported on Linux yet. On musl (Alpine), PIE compiles the extension, which needs
-the PlutoBook library installed first. macOS isn't supported.
-The [installation guide](https://php.plutobook.dev/install) has step-by-step
-instructions for every platform, how to verify downloads and how to build from
-source. The full, current documentation is at
-[php.plutobook.dev](https://php.plutobook.dev).
+<details>
+<summary><b>Windows</b>: PIE</summary>
+<br>
+
+For 64-bit PHP 8.2 to 8.6, thread-safe or not.
+
+1. Download [`pie.phar`](https://github.com/php/pie/releases/latest/download/pie.phar).
+2. In a terminal, run it with the PHP you want to install for:
+
+   ```powershell
+   php pie.phar install oblakhost/ext-plutobook
+   ```
+
+   To install for a different PHP, add `--with-php-path=C:\php-8.4\php.exe`.
+3. Restart your web server, then [check that it works](#check-that-it-works).
+
+The extension brings its own fonts (DejaVu), so text works without any setup. The
+[Windows guide](https://php.plutobook.dev/install/windows) explains how to use other
+fonts and which files go where.
+
+</details>
+
+<details>
+<summary><b>Composer projects</b>: let Composer check, let PIE install</summary>
+<br>
+
+Once the extension is installed, add it to your project's requirements:
+
+```sh
+composer require 'ext-plutobook:*'
+```
+
+Composer then refuses to install your project on a server that doesn't have the
+extension, so you find out during deployment instead of when the first PDF fails.
+
+On a new server or in CI, run `pie install` in your project folder (where
+`composer.json` and `composer.lock` are). PIE reads what your project requires and
+installs the extensions that are missing. It asks which package to use for each
+one; to answer in advance, for example in a script, use:
+
+```sh
+pie install --select plutobook=oblakhost/ext-plutobook
+```
+
+</details>
+
+<details>
+<summary><b>Alpine</b>: compile from source</summary>
+<br>
+
+The ready-made Linux builds need glibc. On Alpine, which uses musl,
+`pie install oblakhost/ext-plutobook` compiles the extension instead. That needs
+the PlutoBook 0.21.0 library, libcurl and the usual build tools installed first.
+[Building from source](https://php.plutobook.dev/install/from-source) lists what
+to install.
+
+</details>
+
+### Check that it works
+
+```sh
+php --ri plutobook
+php -r '$d = new PlutoBook\Document(); $d->loadHtml("<h1>It works</h1>"); $d->writeToFile("hello.pdf");'
+```
+
+The first command prints the extension's version and settings. The second writes
+`hello.pdf` to the current folder. If either fails, see
+[Troubleshooting](https://php.plutobook.dev/install/troubleshooting). The
+[installation guide](https://php.plutobook.dev/install) also covers how to verify
+downloads and what the ready-made builds contain.
 
 ## Usage
 
