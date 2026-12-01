@@ -69,7 +69,7 @@ final class DocsPage
         $out[] = '## Summary';
         $out[] = '';
         $out[] = Format::header(
-            ['Engine', 'Looks like Chrome', 'Text you can copy', 'One PDF, ready', 'From a cold start', 'Memory',
+            ['Engine', 'Looks like Chrome', 'Letters intact', 'One PDF, ready', 'From a cold start', 'Memory',
                 'Code you write'],
             ['l', 'l', 'r', 'r', 'r', 'r', 'r'],
         );
@@ -92,9 +92,11 @@ final class DocsPage
         $out[] = '';
         $out[] = '- **Looks like Chrome**: documents whose pages match the Chrome reference closely (a layout score '
             . 'of 95% or more, see below).';
-        $out[] = '- **Text you can copy**: how much of the reference\'s text can be found, searched and copied in '
-            . 'the PDF, on the engine\'s worst document. Missing or wrong letters lower it; so do letters a PDF '
-            . 'reader can\'t turn back into text, and letters in the wrong case.';
+        $out[] = '- **Letters intact**: how many of the reference\'s letters, digits and signs come out of the PDF '
+            . 'as text, on the engine\'s worst document, counted wherever they are. Missing or wrong letters lower '
+            . 'it; so do letters a PDF reader can\'t turn back into text, and letters in the wrong case. It doesn\'t '
+            . 'check that words and amounts keep their letters in order: 27,00 in place of 72,00 still counts as '
+            . 'intact.';
         $out[] = '- **One PDF, ready**: the typical time per document once the engine is loaded. **From a cold '
             . 'start**: a new PHP process that loads the engine, starts Chrome if it needs one, and writes one '
             . 'PDF.';
@@ -224,7 +226,7 @@ final class DocsPage
                 $p['matches'],
                 $count,
                 $p['text'] !== null && $p['text'] < 0.99
-                    ? sprintf(', and on its worst document %s of the text can be copied', Format::percent($p['text']))
+                    ? sprintf(', and on its worst document %s of the letters are intact', Format::percent($p['text']))
                     : '',
                 Format::ms($p['warm']),
                 self::against($stats, ['chrome-php', 'gotenberg'], $name),

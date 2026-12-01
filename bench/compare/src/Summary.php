@@ -11,7 +11,7 @@ namespace PdfBench;
  * @phpstan-import-type Row from Report
  * @phpstan-import-type EngineInfo from Report
  * @phpstan-type EngineStats array{documents: int, matches: int, failed: int, warm: float, cold: float,
- *     text: float|null, memory_kib: int|null}
+ *     text: float|null, words: float|null, memory_kib: int|null}
  */
 final class Summary
 {
@@ -48,7 +48,7 @@ final class Summary
      */
     public static function stats(array $rows): array
     {
-        $warm = $cold = $text = [];
+        $warm = $cold = $text = $words = [];
         $matches = $failed = 0;
         $memory = null;
         foreach ($rows as $row) {
@@ -62,6 +62,9 @@ final class Summary
             }
             if ($row['fidelity'] !== null) {
                 $text[] = $row['fidelity']['text'];
+                if (isset($row['fidelity']['words'])) {
+                    $words[] = $row['fidelity']['words'];
+                }
             }
             $matches += ($row['layout'] ?? 0.0) >= 0.95 ? 1 : 0;
             if ($row['warm']['peak_kib'] !== null) {
@@ -77,6 +80,7 @@ final class Summary
             'warm' => Stats::median($warm),
             'cold' => Stats::median($cold),
             'text' => $text === [] ? null : min($text),
+            'words' => $words === [] ? null : min($words),
             'memory_kib' => $memory,
         ];
     }

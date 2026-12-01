@@ -18,7 +18,7 @@ The reference for each document is the PDF that Gotenberg 8.40.0 with Chromium 1
 
 ## Summary
 
-| Engine | Looks like Chrome | Text you can copy | One PDF, ready | From a cold start | Memory | Code you write |
+| Engine | Looks like Chrome | Letters intact | One PDF, ready | From a cold start | Memory | Code you write |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | PlutoBook | 3 of 7 | 99% | 17.6 ms | 42.1 ms | 33 MB | 15 lines * |
 | Gotenberg 8 | 7 of 7 | 100% | 121 ms | 132 ms | 938 MB | 26 lines |
@@ -32,7 +32,7 @@ The reference for each document is the PDF that Gotenberg 8.40.0 with Chromium 1
 | TCPDF 6, drawn with its API *port* | 1 of 1 | 100% | 8.0 ms | 28.7 ms | 19 MB | 338 lines |
 
 - **Looks like Chrome**: documents whose pages match the Chrome reference closely (a layout score of 95% or more, see below).
-- **Text you can copy**: how much of the reference's text can be found, searched and copied in the PDF, on the engine's worst document. Missing or wrong letters lower it; so do letters a PDF reader can't turn back into text, and letters in the wrong case.
+- **Letters intact**: how many of the reference's letters, digits and signs come out of the PDF as text, on the engine's worst document, counted wherever they are. Missing or wrong letters lower it; so do letters a PDF reader can't turn back into text, and letters in the wrong case. It doesn't check that words and amounts keep their letters in order: 27,00 in place of 72,00 still counts as intact.
 - **One PDF, ready**: the typical time per document once the engine is loaded. **From a cold start**: a new PHP process that loads the engine, starts Chrome if it needs one, and writes one PDF.
 - **Memory**: the most that PHP, everything it started and the engine's container used at once.
 - **Code you write**: the lines in each engine's adapter. Engines marked *port* draw the invoice from its data instead of the HTML, and ran on the invoice only.

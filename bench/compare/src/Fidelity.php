@@ -7,31 +7,60 @@ namespace PdfBench;
 /**
  * What came out, compared with the reference PDF: page count, embedded fonts, text and layout.
  *
- * @phpstan-type FidelityResult array{pages: int, fonts: list<string>, text: float, missing: list<string>}
+ * @phpstan-type FidelityResult array{
+ *     pages: int,
+ *     fonts: list<string>,
+ *     text: float,
+ *     missing: list<string>,
+ *     words: float,
+ *     missingWords: list<string>,
+ * }
  */
 final class Fidelity
 {
     /**
-     * Pages and fonts of $pdf, and how much of the reference's text it holds (see text()).
+     * Pages and fonts of $pdf, and how much of the reference's text it holds (see text() and words()).
      *
      * @return FidelityResult
      */
     public static function check(string $pdf, string $reference): array
     {
-        [$text, $missing] = self::compare(self::characters($pdf), self::characters($reference));
+        $ours = self::extract($pdf);
+        $theirs = self::extract($reference);
+        [$text, $missing] = self::compare(self::characters($ours), self::characters($theirs));
+        [$words, $missingWords] = self::compare(self::tokens($ours), self::tokens($theirs));
 
-        return ['pages' => self::pages($pdf), 'fonts' => self::fonts($pdf), 'text' => $text, 'missing' => $missing];
+        return [
+            'pages' => self::pages($pdf),
+            'fonts' => self::fonts($pdf),
+            'text' => $text,
+            'missing' => $missing,
+            'words' => $words,
+            'missingWords' => $missingWords,
+        ];
     }
 
     /**
      * The share of the reference's text that also appears in $pdf, from 0 to 1: its characters, as
      * pdftotext reads them, compared as a multiset with all whitespace left out. Dropped text and wrong
      * glyphs ("Ra?un" for "Račun") lower it; line wrapping and letter spacing, which pdftotext reads as
-     * extra spaces, don't. Where text lands is the layout score's job.
+     * extra spaces, don't. Order doesn't count either, so 27,00 for 72,00 scores the same: see words().
      */
     public static function text(string $pdf, string $reference): float
     {
-        return self::compare(self::characters($pdf), self::characters($reference))[0];
+        return self::compare(self::characters(self::extract($pdf)), self::characters(self::extract($reference)))[0];
+    }
+
+    /**
+     * The share of the reference's words that also appear in $pdf, from 0 to 1: the words pdftotext
+     * separates at whitespace, compared as a multiset. Each word keeps its characters in order, so a
+     * changed amount (27,00 for 72,00), a misspelled word or one split by stray spaces lowers it. Line
+     * wrapping and the order of columns and blocks don't, and neither do hyphens, so a word hyphenated
+     * at the end of a line matches it unbroken. Where text lands is the layout score's job.
+     */
+    public static function words(string $pdf, string $reference): float
+    {
+        return self::compare(self::tokens(self::extract($pdf)), self::tokens(self::extract($reference)))[0];
     }
 
     public static function pages(string $pdf): int
@@ -39,19 +68,33 @@ final class Fidelity
         return preg_match('/^Pages:\s+(\d+)/m', self::run('pdfinfo', $pdf), $match) === 1 ? (int) $match[1] : 0;
     }
 
-    /** @return array<string, int> each character and how often it occurs, whitespace left out */
-    private static function characters(string $pdf): array
+    private static function extract(string $pdf): string
     {
-        $text = preg_replace('/\s+/u', '', self::run('pdftotext', '-enc', 'UTF-8', $pdf, '-')) ?? '';
-        $characters = preg_split('//u', $text, -1, PREG_SPLIT_NO_EMPTY);
+        return self::run('pdftotext', '-enc', 'UTF-8', $pdf, '-');
+    }
+
+    /** @return array<string, int> each character and how often it occurs, whitespace left out */
+    private static function characters(string $text): array
+    {
+        $characters = preg_split('//u', preg_replace('/\s+/u', '', $text) ?? '', -1, PREG_SPLIT_NO_EMPTY);
 
         return array_count_values($characters === false ? [] : $characters);
+    }
+
+    /** @return array<string, int> each word and how often it occurs, without hyphens */
+    private static function tokens(string $text): array
+    {
+        // Hyphen-minus, soft hyphen and hyphen: a line may end in any of them.
+        $joined = preg_replace('/(?<=\w)[-\x{AD}\x{2010}]\n(?=\w)/u', '', $text) ?? $text;
+        $words = preg_split('/\s+/u', preg_replace('/[-\x{AD}\x{2010}]/u', '', $joined) ?? '', -1, PREG_SPLIT_NO_EMPTY);
+
+        return array_count_values($words === false ? [] : $words);
     }
 
     /**
      * @param array<string, int> $ours
      * @param array<string, int> $theirs
-     * @return array{0: float, 1: list<string>} the share found, and up to 8 reference characters that are short
+     * @return array{0: float, 1: list<string>} the share found, and up to 8 reference items that are short
      */
     private static function compare(array $ours, array $theirs): array
     {

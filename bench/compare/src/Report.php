@@ -11,7 +11,8 @@ namespace PdfBench;
  *     warm: array{times_ms: list<float>, rss_kib: int, peak_kib: int|null, container_kib: int|null,
  *         bytes: int, error: string|null},
  *     cold: array{wall_ms: list<float>, error: string|null},
- *     fidelity: array{pages: int, fonts: list<string>, text: float, missing: list<string>}|null,
+ *     fidelity: array{pages: int, fonts: list<string>, text: float, missing: list<string>, words?: float,
+ *         missingWords?: list<string>}|null,
  *     layout: float|null}
  * @phpstan-type EngineInfo array{id: string, label: string, input: string, needs: string, notes: list<string>,
  *     summary: list<string>,
@@ -54,9 +55,9 @@ final class Report
         $out[] = '## At a glance';
         $out[] = '';
         $out[] = Format::header(
-            ['Engine', 'Looks like the reference', 'Text intact (lowest)', 'One PDF, ready', 'One PDF, cold start',
-                'Memory (peak)', 'Code you write', 'Composer packages', 'Also needs'],
-            ['l', 'l', 'r', 'r', 'r', 'r', 'l', 'r', 'l'],
+            ['Engine', 'Looks like the reference', 'Text intact (lowest)', 'Words intact (lowest)', 'One PDF, ready',
+                'One PDF, cold start', 'Memory (peak)', 'Code you write', 'Composer packages', 'Also needs'],
+            ['l', 'l', 'r', 'r', 'r', 'r', 'r', 'l', 'r', 'l'],
         );
         foreach ($results['engines'] as $engine) {
             $stats = Summary::stats($grid[$engine['id']] ?? []);
@@ -66,6 +67,7 @@ final class Report
                 sprintf('%d of %d documents', $stats['matches'], $stats['documents'])
                     . ($stats['failed'] > 0 ? " ({$stats['failed']} failed)" : ''),
                 Format::percent($stats['text']),
+                Format::percent($stats['words']),
                 Format::ms($stats['warm']),
                 Format::ms($stats['cold']),
                 Format::bytes($stats['memory_kib'] === null ? null : $stats['memory_kib'] * 1024),
@@ -80,7 +82,13 @@ final class Report
         $out[] = '- **Text intact**: the share of the reference\'s characters (spaces left out) that `pdftotext` '
             . 'finds in the engine\'s PDF, for its worst document. Missing glyphs ("Ra?un") and dropped text lower '
             . 'it, and so do letters in the wrong case or that a PDF reader can\'t turn back into text ("�"); '
-            . 'wrapping and letter spacing don\'t.';
+            . 'wrapping and letter spacing don\'t. It counts characters wherever they are, so an amount with two '
+            . 'digits swapped (27,00 for 72,00) still counts as intact.';
+        $out[] = '- **Words intact**: the share of the reference\'s words, as `pdftotext` separates them at spaces, '
+            . 'that it finds in the engine\'s PDF, for its worst document. Each word keeps its letters and digits '
+            . 'in order, so a changed amount, a misspelled word or a word split by stray spaces lowers it. Words '
+            . 'count wherever they are, so line wrapping and the order of columns don\'t, and a word hyphenated at '
+            . 'the end of a line matches it unbroken.';
         $out[] = sprintf(
             '- **One PDF, ready**: the median over documents of each document\'s median time, over %d renders in a '
             . 'process that has already rendered it %d times (browser running, fonts loaded, connection open).',
@@ -117,6 +125,13 @@ final class Report
             $results,
             $grid,
             static fn (array $row): string => Format::percent($row['fidelity']['text'] ?? null),
+        );
+        $out[] = '## Words compared with the reference';
+        $out[] = '';
+        $out[] = self::grid(
+            $results,
+            $grid,
+            static fn (array $row): string => Format::percent($row['fidelity']['words'] ?? null),
         );
 
         $out[] = '## Code and setup';
@@ -157,17 +172,18 @@ final class Report
             );
             $out[] = '';
             $out[] = Format::header(
-                ['Engine', 'Layout', 'Text', 'Ready: median', 'Ready: 95th percentile', 'Cold: median', 'Pages',
-                    'PDF size', 'Used by PHP and what it started'],
-                ['l', 'l', 'r', 'r', 'r', 'r', 'r', 'r', 'r'],
+                ['Engine', 'Layout', 'Text', 'Words', 'Ready: median', 'Ready: 95th percentile', 'Cold: median',
+                    'Pages', 'PDF size', 'Used by PHP and what it started'],
+                ['l', 'l', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r'],
             );
             foreach ($document['results'] as $row) {
                 $label = isset($labels[$row['engine']]) ? Summary::label($labels[$row['engine']]) : $row['engine'];
                 $warm = $row['warm'];
-                $out[] = Format::row(Summary::failed($row) ? [$label, ...array_fill(0, 8, 'failed')] : [
+                $out[] = Format::row(Summary::failed($row) ? [$label, ...array_fill(0, 9, 'failed')] : [
                     $label,
                     Format::layout($row['layout']),
                     Format::percent($row['fidelity']['text'] ?? null),
+                    Format::percent($row['fidelity']['words'] ?? null),
                     Format::ms(Stats::median($warm['times_ms'])),
                     Format::ms(Stats::percentile($warm['times_ms'], 95)),
                     Format::ms(Stats::median($row['cold']['wall_ms'])),

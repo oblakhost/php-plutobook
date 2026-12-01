@@ -20,6 +20,7 @@ final class SelfTest
         'followsComposerRequirements',
         'findsEveryStringInTheReference',
         'reportsMissingStrings',
+        'scoresWordsWithTheirLettersInOrder',
         'disclosesTheGridSwapAndPlutoBookConstraints',
         'givesThePortsALogoWithoutAlpha',
         'reportsFailedEnginesWithoutNumbers',
@@ -111,6 +112,35 @@ final class SelfTest
         $document->loadHtml('<p>Ra čun</p>');
         $document->writeToFile($split);
         $this->check(Fidelity::text($split, $file) === 0.0, '"Ra čun" shares no character with "Hello"');
+    }
+
+    private function scoresWordsWithTheirLettersInOrder(Env $env): void
+    {
+        $dir = $env->scratch('selftest');
+        $render = static function (string $name, string $html) use ($dir): string {
+            $document = new \PlutoBook\Document();
+            $document->loadHtml($html);
+            $document->writeToFile("$dir/$name.pdf");
+
+            return "$dir/$name.pdf";
+        };
+        $amount = $render('amount', '<p>Hosting 72,00 EUR</p>');
+        $swapped = $render('swapped', '<p>Hosting 27,00 EUR</p>');
+        $this->same(1.0, Fidelity::text($swapped, $amount), 'text score of an amount with two digits swapped');
+        $result = Fidelity::check($swapped, $amount);
+        $this->same(round(2 / 3, 4), $result['words'], 'word score of an amount with two digits swapped');
+        $this->same(['72,00'], $result['missingWords'], 'the amount with swapped digits is listed');
+
+        $words = 'Hosting renewal for cedar-studio.example, twelve months from the date of this invoice';
+        $line = $render('line', "<p>$words</p>");
+        $wrapped = $render('wrapped', "<p style=\"width: 22mm\">$words</p>");
+        $lines = substr_count(trim((string) shell_exec('pdftotext ' . escapeshellarg($wrapped) . ' -')), "\n");
+        $this->check($lines >= 4, "the narrow paragraph wraps onto several lines, got " . ($lines + 1));
+        $this->same(1.0, Fidelity::words($wrapped, $line), 'word score of the same paragraph wrapped');
+        $this->same(1.0, Fidelity::words($line, $wrapped), 'word score of the paragraph unwrapped');
+        $hyphenated = $render('hyphenated', '<p>The agree-<br>ment ends</p>');
+        $joined = $render('joined', '<p>The agreement ends</p>');
+        $this->same(1.0, Fidelity::words($hyphenated, $joined), 'word score of a word hyphenated at a line end');
     }
 
     private function disclosesTheGridSwapAndPlutoBookConstraints(Env $env): void
@@ -397,7 +427,8 @@ final class SelfTest
             'warm' => ['times_ms' => [17.5, 17.7], 'rss_kib' => 50000, 'peak_kib' => 60000, 'container_kib' => null,
                 'bytes' => 60000, 'error' => null],
             'cold' => ['wall_ms' => [44.0], 'error' => null],
-            'fidelity' => ['pages' => 2, 'fonts' => ['LiberationSans'], 'text' => 0.98, 'missing' => []],
+            'fidelity' => ['pages' => 2, 'fonts' => ['LiberationSans'], 'text' => 0.98, 'missing' => [],
+                'words' => 0.97, 'missingWords' => []],
             'layout' => 0.99];
         $broken = ['engine' => 'broken',
             'warm' => ['times_ms' => [], 'rss_kib' => 20000, 'peak_kib' => null, 'container_kib' => null,

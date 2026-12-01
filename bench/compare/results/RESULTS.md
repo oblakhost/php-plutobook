@@ -20,7 +20,7 @@ The documents avoid CSS Grid and JavaScript, which PlutoBook does not support ye
 | TCPDF 6, drawn with its API *port* | 1 of 1 documents | 100% | 8.0 ms | 28.7 ms | 19 MB | 338 lines | 1 | PHP's curl extension, and TTF copies of the fonts |
 
 - **Looks like the reference**: documents whose layout score is 95% or more. The score compares where ink lands on each page with the reference PDF; below about 50% the layout is broken.
-- **Text intact**: the share of the reference's characters (spaces left out) that `pdftotext` finds in the engine's PDF, for its worst document. Missing glyphs ("Ra?un") and dropped text lower it, and so do letters in the wrong case or that a PDF reader can't turn back into text ("�"); wrapping and letter spacing don't.
+- **Text intact**: the share of the reference's characters (spaces left out) that `pdftotext` finds in the engine's PDF, for its worst document. Missing glyphs ("Ra?un") and dropped text lower it, and so do letters in the wrong case or that a PDF reader can't turn back into text ("�"); wrapping and letter spacing don't. It counts characters wherever they are, so an amount with two digits swapped (27,00 for 72,00) still counts as intact.
 - **One PDF, ready**: the median over documents of each document's median time, over 50 renders in a process that has already rendered it 3 times (browser running, fonts loaded, connection open).
 - **One PDF, cold start**: the same median of medians, over 5 tries each, of the time from starting a new `php` process until the PDF is on disk, including starting Chrome where needed.
 - **Memory**: the largest peak over the documents of the PHP process and everything it started, plus the peak of the engine's container over the whole run (cgroup `memory.peak`).
