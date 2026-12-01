@@ -50,8 +50,11 @@ jobs:
       PLUTOBOOK_RELEASE_VERSION: ${{ inputs.version || '0.0.0-ci' }}
     steps:
       - uses: actions/checkout@v4
-      # Build trees, PHP builds and package test images outgrow the runner's free disk.
-      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      # Build trees, PHP builds and package test images outgrow the x86_64 runner's free disk.
+      # Deleting these unused toolchains takes about three minutes, so it runs in the
+      # background while the build starts, which needs the space only later. The arm runners
+      # don't have them.
+      - run: sudo sh -c 'nohup rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL > /dev/null 2>&1 &'
       # The static renderer stack and the five PHP builds take the longest. tools/portable/build
       # checks each part and each PHP build against everything it came from, so an older cache
       # restored here only saves what matches.
