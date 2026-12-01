@@ -3,8 +3,10 @@
 # /module/plutobook.so. Checks that this exact PHP release loads it and renders a PDF.
 set -eu
 release=$1
-# The image has no fonts or Fontconfig files. An empty configuration keeps Fontconfig quiet.
-printf '%s\n' '<fontconfig><cachedir>/tmp/fontconfig</cachedir></fontconfig>' > /tmp/fonts.conf
+# The image has no fonts or Fontconfig files. A real install has fonts, so the pinned DejaVu
+# fonts are mounted at /fonts: the page then has text to draw, and the extension's no-fonts
+# warning stays out of the output.
+printf '%s\n' '<fontconfig><dir>/fonts</dir><cachedir>/tmp/fontconfig</cachedir></fontconfig>' > /tmp/fonts.conf
 export FONTCONFIG_FILE=/tmp/fonts.conf
 cat > /tmp/render.php <<'PHP'
 <?php
@@ -17,6 +19,10 @@ $doc->loadHtml('<h1>Patch release test</h1>');
 $pdf = $doc->toPdf();
 if (!str_starts_with($pdf, '%PDF-') || !str_contains($pdf, '%%EOF')) {
     echo "toPdf() did not return a PDF\n";
+    exit(1);
+}
+if (!str_contains($pdf, 'DejaVuSans')) {
+    echo "the PDF embeds no DejaVu font, so its text is missing\n";
     exit(1);
 }
 printf("PHP %s, %s, %d byte PDF\n", PHP_VERSION, (new ReflectionExtension('plutobook'))->getVersion(), strlen($pdf));
