@@ -7,6 +7,7 @@ need:
 - non-thread-safe PHP 8.2 to 8.6: `php -i | grep 'Thread Safety'` shows `disabled`
 - libcurl 7.68.0 or newer
 - Fontconfig and a font package such as DejaVu
+- `unzip`, which PIE uses to unpack the ready-made build
 
 ## Fonts
 

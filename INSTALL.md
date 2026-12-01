@@ -6,6 +6,11 @@ For most setups:
 pie install oblakhost/ext-plutobook
 ```
 
+[PIE](https://github.com/php/pie) is PHP's installer for extensions. Composer can't
+install extensions, because they go into PHP itself rather than your project. The
+README's [Installation](README.md#installation) section shows how to get PIE and
+every other way to install: deb and rpm packages, cPanel, Docker and Windows.
+
 Step-by-step instructions for every platform are on the documentation site:
 **[php.plutobook.dev/install](https://php.plutobook.dev/install)**
 
