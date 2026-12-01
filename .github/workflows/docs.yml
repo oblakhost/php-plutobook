@@ -48,6 +48,9 @@ jobs:
       # "Added in X.Y.Z" notes may name the next release on a pull request, but only
       # released versions once the site is published.
       - run: node scripts/check-versions.mjs ${{ steps.publish.outputs.publish == 'true' && '--released' || '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
       # The build fails on broken links and anchors (docusaurus.config.js).
       - run: npm run build
       - if: steps.publish.outputs.publish == 'true'

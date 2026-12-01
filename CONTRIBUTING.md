@@ -280,9 +280,9 @@ semantic-release will give it: the next patch for `fix:`, the next minor for
 `feat:` (see [Release](#release)). `node scripts/check-versions.mjs` in `website/`
 accepts released versions and the next one. After the release job of a push to
 master has passed, because the release is out or none was due, the Extension checks
-workflow calls the Documentation workflow to publish the site. That run checks that
-every note names a released version, so a failed or delayed release, or one that
-came out under another number, keeps the previous docs up until the notes match.
+workflow calls the Documentation workflow to publish the site. Its `--released`
+check uses the GitHub CLI to verify that every note names a published stable
+GitHub Release. A tag can already exist while its packages are still uploading.
 To publish again without a new push, re-run the `docs` job of the latest Extension
 checks run on master.
 

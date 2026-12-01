@@ -1,5 +1,4 @@
-// Check the "Added in X.Y.Z" and "Changed in X.Y.Z" notes in the user docs against the
-// published releases (the repository's version tags).
+// Check the "Added in X.Y.Z" and "Changed in X.Y.Z" notes in the user docs.
 //
 //   node scripts/check-versions.mjs              each version is released or the next one
 //   node scripts/check-versions.mjs --released   each version is released
@@ -17,14 +16,18 @@ const released = process.argv.includes('--released');
 const parse = (text) => text.split('.').map(Number);
 const compare = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 
-const tags = execFileSync('git', ['ls-remote', '--tags', '--refs', 'origin'], {cwd: root, encoding: 'utf8'})
-  .split('\n')
-  .map((line) => line.split('refs/tags/')[1])
-  .filter((tag) => /^\d+\.\d+\.\d+$/.test(tag ?? ''));
-if (!tags.length) {
-  throw new Error('origin has no release tags; cannot check the docs against releases');
+const options = {cwd: root, encoding: 'utf8'};
+// semantic-release pushes the tag before uploading the packages and publishing the release.
+const names = released
+  ? execFileSync('gh', ['api', '--paginate', 'repos/{owner}/{repo}/releases?per_page=100',
+      '--jq', '.[] | select(.draft == false and .prerelease == false) | .tag_name'], options).split('\n')
+  : execFileSync('git', ['ls-remote', '--tags', '--refs', 'origin'], options)
+      .split('\n').map((line) => line.split('refs/tags/')[1]);
+const versions = names.filter((name) => /^\d+\.\d+\.\d+$/.test(name ?? ''));
+if (!versions.length) {
+  throw new Error(released ? 'No published stable GitHub releases found' : 'No release tags found on origin');
 }
-const latest = tags.map(parse).sort(compare).at(-1);
+const latest = versions.map(parse).sort(compare).at(-1);
 const [major, minor, patch] = latest;
 const next = new Set([`${major}.${minor}.${patch + 1}`, `${major}.${minor + 1}.0`, `${major + 1}.0.0`]);
 
@@ -42,7 +45,7 @@ for (const file of files) {
   for (const match of text.matchAll(/\b(?:added|changed)\s+in\s+(\d+\.\d+\.\d+)\b/gi)) {
     notes++;
     const version = match[1];
-    if (tags.includes(version) || (!released && next.has(version))) {
+    if (versions.includes(version) || (!released && next.has(version))) {
       continue;
     }
     const line = text.slice(0, match.index).split('\n').length;
