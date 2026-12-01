@@ -55,25 +55,40 @@ register_shutdown_function(static function () use (&$reserve, &$doc, $open): voi
     $doc = null;
     echo 'open folders: ', $open(), "\n";
 });
-ini_set('memory_limit', (string) (memory_get_usage() + (int) $offset));
+if (@ini_set('memory_limit', (string) (memory_get_usage() + (int) $offset)) === false) {
+    // Evaluating the arguments can itself use more than the requested headroom.
+    echo "limit too low to set\n";
+    return;
+}
 $doc->loadHtml('<p>x</p>', 'file:///tmp/assets/sub/', documentRoot: $mode === 'root' ? 'file:///tmp/assets/' : null);
 echo "completed\n";
 PHP
-interrupted=0
 for mode in base root; do
-  offset=0 seen=0
+  offset=0 interrupted=0
   while [ "$offset" -le 4096 ]; do
-    # A fatal error exits with 255; the output decides.
-    out=$(USE_ZEND_ALLOC=0 USE_TRACKED_ALLOC=1 php -n -d extension=/module/plutobook.so /tmp/interrupt.php "$mode" "$offset" 2>&1) || true
-    case $out in
-      *"open folders: 0") ;;
-      *) echo "$mode load, memory_limit at usage + $offset bytes:"; echo "$out"; exit 1 ;;
-    esac
-    case $out in
-      completed*) [ "$seen" = 1 ] && break ;;
-      *) seen=1 interrupted=$((interrupted + 1)) ;;
+    status=0
+    out=$(USE_ZEND_ALLOC=0 USE_TRACKED_ALLOC=1 php -n -d display_errors=stderr -d html_errors=0 \
+      -d extension=/module/plutobook.so /tmp/interrupt.php "$mode" "$offset" 2>&1) || status=$?
+    case "$status:$out" in
+      "0:limit too low to set
+open folders: 0") ;;
+      "0:completed
+open folders: 0")
+        if [ "$interrupted" -gt 0 ]; then break; fi
+        ;;
+      255:*"Fatal error: Allowed memory size of "*" bytes exhausted"*"
+open folders: 0")
+        interrupted=$((interrupted + 1)) ;;
+      *)
+        printf '%s load at usage + %s bytes exited %s\n%s\n' "$mode" "$offset" "$status" "$out" >&2
+        exit 1
+        ;;
     esac
     offset=$((offset + 2))
   done
+  if [ "$offset" -gt 4096 ]; then
+    echo "$mode needs an interrupted load followed by a successful one (observed $interrupted interruptions)" >&2
+    exit 1
+  fi
+  echo "$mode: $interrupted interrupted loads closed their folders before a successful load"
 done
-echo "$interrupted interrupted loads closed their folders"
