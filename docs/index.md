@@ -61,7 +61,7 @@ so nothing needs a shared folder. To add the extension to your own image, see
 - **Safe by default.** No network access, and no files outside the folders you
   pass in, unless you allow it. See [Security](security-model.md).
 - **Tells you what's missing.** `getResourceErrors()` lists every image, font or
-  stylesheet that couldn't be loaded, and why. See
+  stylesheet it couldn't read or download, and why. See
   [Missing images and fonts](guides/missing-resources.md).
 - **Ready-made builds.** For PHP 8.2 to 8.6 on Linux (x86_64 and arm64) and Windows
   (x64), plus deb and rpm packages. See [Installation](install/index.md).

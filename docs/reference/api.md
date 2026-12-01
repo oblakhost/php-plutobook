@@ -77,11 +77,13 @@ If rendering fails halfway, the file or stream can hold a partial PDF. See
 
 ## Document::getResourceErrors()
 
-Returns the images, stylesheets and fonts that were skipped. Each `loadHtml()`
-clears the list and rendering adds to it, with each resource listed once, as
-`['url' => string, 'reason' => string, 'detail' => string]`. See
-[Missing images and fonts](../guides/missing-resources.md) and
-[Resource errors](resource-errors.md).
+Returns the images, stylesheets and fonts that couldn't be read or downloaded.
+Each `loadHtml()` clears the list and rendering adds to it, with each resource
+listed once, as `['url' => string, 'reason' => string, 'detail' => string]`.
+A file that was read but that PlutoBook couldn't decode, such as a damaged image,
+is left out of the PDF without an entry. See
+[Missing images and fonts](../guides/missing-resources.md#what-the-list-doesnt-cover)
+and [Resource errors](resource-errors.md).
 
 ## PlutoBook\Exception
 

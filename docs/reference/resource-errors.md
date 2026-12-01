@@ -1,9 +1,11 @@
 # Resource errors
 
-`getResourceErrors()` returns one entry per skipped image, stylesheet or font, as
-`['url' => …, 'reason' => …, 'detail' => …]`. `reason` is one of the stable codes
-below; `detail` is human-readable text such as `HTTP 404`. See
-[Missing images and fonts](../guides/missing-resources.md) for how to use it.
+`getResourceErrors()` returns one entry per image, stylesheet or font that
+couldn't be read or downloaded, as `['url' => …, 'reason' => …, 'detail' => …]`.
+`reason` is one of the stable codes below; `detail` is human-readable text such as
+`HTTP 404`. See [Missing images and fonts](../guides/missing-resources.md) for how
+to use it. A file that was read but couldn't be decoded has no entry; see
+[What the list doesn't cover](../guides/missing-resources.md#what-the-list-doesnt-cover).
 
 | Reason | Meaning |
 | --- | --- |

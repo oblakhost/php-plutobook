@@ -72,7 +72,7 @@ EOF
 - **Safe by default.** No network access, and no files outside the folders you
   pass in, unless you allow it.
 - **Tells you what's missing.** `getResourceErrors()` lists every image, font or
-  stylesheet that couldn't be loaded, and why.
+  stylesheet it couldn't read or download, and why.
 - **Ready-made builds.** For PHP 8.2 to 8.6 on Linux (x86_64 and arm64) and Windows
   (x64), plus deb and rpm packages.
 
@@ -290,7 +290,8 @@ absolute URLs inside files that get redirected.
 ### Missing images and fonts
 
 If an image, stylesheet or font can't be loaded, it is left out and the rest of
-the page still renders. `getResourceErrors()` tells you what was skipped:
+the page still renders. `getResourceErrors()` tells you which ones couldn't be
+read or downloaded:
 
 ```php
 $document->writeToFile('invoice.pdf');
@@ -303,9 +304,16 @@ foreach ($document->getResourceErrors() as $error) {
 
 Check the list after rendering, because fonts and background images load while
 the PDF is written. It covers the latest `loadHtml()` and any rendering since,
-with each resource listed once. To treat missing assets as an error, throw when
+with each resource listed once. To treat missing files as an error, throw when
 the list isn't empty. With a document root, URLs are reported as the document sees
 them, for example `file:///assets/missing.png` rather than the path on the server.
+
+The list can't see inside the files it reads. A damaged image, a file that isn't
+really an image, broken SVG or a font PlutoBook can't read is left out of the PDF
+too, with only a `WARNING: Unable to load image …` line on stderr. So an empty
+list means every file was found and read, not that every one made it into the
+PDF. If images come from uploads or other places you don't control, check them
+when you accept them, for example with `getimagesize()`.
 
 <details>
 <summary>All reasons</summary>

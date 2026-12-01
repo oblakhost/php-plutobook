@@ -65,3 +65,11 @@ Install the rpm package instead of using PIE. See
 PlutoBook prints one for each image, stylesheet or font it skips. See
 [Missing images and fonts](../guides/missing-resources.md) to find out why each one
 was skipped.
+
+## The error log has `WARNING: Unable to load image` lines
+
+PlutoBook read the file but couldn't decode it, so it is missing from the PDF.
+`getResourceErrors()` doesn't list these. Check that the file really is a PNG,
+JPEG, WebP or SVG image and isn't damaged, for example by opening it in an image
+viewer. `Unable to load font` means the same for a web font. See
+[What the list doesn't cover](../guides/missing-resources.md#what-the-list-doesnt-cover).
