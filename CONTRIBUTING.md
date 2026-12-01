@@ -51,7 +51,11 @@ a local SVG logo, Serbian Latin and Cyrillic text, and pinned DejaVu fonts.
 The fixture scripts select a private Fontconfig file for repeatable output.
 The same command renders `tests/fixtures/text/extraction.html` and checks that
 `pdftotext` returns tabular figures, ligatures, localized letters and
-right-to-left text as written. `scripts/build-plutobook` applies
+right-to-left text as written. It renders the three billing fixtures in
+`tests/fixtures/invoices` and compares them with their Chromium reference PDFs:
+the same pages, and every word with the same text on the same page within 1 mm
+of the reference. A copy with two digits of an amount swapped must fail that
+comparison. `scripts/build-plutobook` applies
 `tools/patches/plutobook-0.21.0-text-clusters.patch` for that; the release builds
 apply every PlutoBook patch in `tools/patches`.
 
