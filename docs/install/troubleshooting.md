@@ -28,8 +28,9 @@ No fonts are installed. Install Fontconfig and a font package such as DejaVu; se
 [Fonts](other-linux.md#fonts). On Windows, check that `FONTCONFIG_FILE` and
 `FONTCONFIG_PATH` aren't pointing somewhere unexpected.
 
-The extension checks for fonts on the first `loadHtml()` in each PHP process.
-When it finds none, it shows this warning once per process:
+The extension checks for fonts on the first `loadHtml()` in each PHP process
+(added in 1.3.1; older versions write the PDF without a warning). When it finds
+none, it shows this warning once per process:
 
 ```text
 Warning: PlutoBook\Document::loadHtml(): No fonts were found, so text will be

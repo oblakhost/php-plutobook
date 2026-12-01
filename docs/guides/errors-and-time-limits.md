@@ -23,7 +23,9 @@ Images, stylesheets and fonts that weren't loaded yet when the limit passed are
 skipped, and `getResourceErrors()` lists each of them as `timeout`. The document
 remembers them as missing, so `toPdf()`, `writeToFile()` and `writeToStream()` on
 it throw `PlutoBook\Exception` until you call `loadHtml()` again. A shutdown
-function that still wants the PDF should load the HTML again first.
+function that still wants the PDF should load the HTML again first. Added in
+1.3.1: before that, only the download the limit interrupted was listed, and the
+PDF was written without the others.
 
 Laying out the pages, before anything is written, can't be interrupted. If that
 runs past `max_execution_time` plus `hard_timeout` (a `php.ini` setting, 2 seconds

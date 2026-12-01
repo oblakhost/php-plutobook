@@ -266,8 +266,21 @@ in `website/sidebars.js`. Follow the plain, short style of the existing pages.
 
 To preview the site, run `npm ci` and `npm start` in `website/`. `npm run build`
 fails on broken links and anchors. The Documentation workflow
-(`.github/workflows/docs.yml`) builds every pull request that touches `docs/` or
-`website/` and deploys `master` to GitHub Pages.
+(`.github/workflows/docs.yml`) builds every pull request that touches `docs/`,
+`website/`, the README or INSTALL.md.
+
+The site describes the latest release, while `master` already describes the next
+one. When a change adds or changes behavior that users can see, say which release
+brings it: "Added in 1.3.1." or "Changed in 1.3.1: … before." Name the version
+semantic-release will give it: the next patch for `fix:`, the next minor for
+`feat:` (see [Release](#release)). `node scripts/check-versions.mjs` in `website/`
+accepts released versions and the next one. After the release job of a push to
+master has passed, because the release is out or none was due, the Extension checks
+workflow calls the Documentation workflow to publish the site. That run checks that
+every note names a released version, so a failed or delayed release, or one that
+came out under another number, keeps the previous docs up until the notes match.
+To publish again without a new push, re-run the `docs` job of the latest Extension
+checks run on master.
 
 ## Release
 
@@ -315,6 +328,9 @@ A successful push to master then calls the reusable release workflow
    (`scripts/sign-release`): every rpm with rpmsign, and `SHA256SUMS` over all
    assets as `SHA256SUMS.asc`. Only then does semantic-release tag, and its GitHub
    plugin uploads to a draft release before publishing it.
+
+When the release workflow has passed, the Extension checks workflow publishes the
+documentation site (see [Documentation](#documentation)).
 
 The source archive embeds the version in `ext/release-version.h`. The binding
 reports this version in release builds and a development version in a checkout.

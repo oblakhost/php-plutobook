@@ -26,6 +26,7 @@ reason.
 When the system has no fonts at all, the list holds a `no-fonts` entry with an
 empty `url` after every load, and the first load in each PHP process also shows a
 warning. See [Text is missing](../install/troubleshooting.md#text-is-missing).
+Added in 1.3.1.
 
 ## What the list doesn't cover
 
